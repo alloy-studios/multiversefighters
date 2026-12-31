@@ -24,7 +24,7 @@ function fightCam(dt,snap){
   cam.x=FC.x;cam.y=FC.y;cam.z=FC.z*(1+CAMX.punch);cam.yaw=FC.yaw;cam.pitch=.045;cam.fov=.5;cam.tz=0;cam.free=null;cam.roll=snap?0:lerp(cam.roll,0,kk);
 }
 const accOf=ch=>lin(ch.col);
-function bodyOpts(f){const o={acc:accOf(f.ch),accK:.55,face:faceOf(f),alpha:f.alpha===undefined?1:f.alpha,dis:f.dis||0,hot:f.hot&&f.hot!==true?f.hot:f.hot?1:0};
+function bodyOpts(f){const o={acc:accOf(f.ch),accK:.55,face:faceOf(f),alpha:f.alpha===undefined?1:f.alpha,dis:f.dis||0,veil:f.veil||0,hot:f.hot&&f.hot!==true?f.hot:f.hot?1:0};
   if(f.flash>0){o.tint=[1,1,1];o.tintK=Math.min(1,f.flash/.12)*.55;}if(f.st==='frozen'){o.tint=lin('#5ab8ff');o.tintK=.4+.1*Math.sin(gameT*30);}if(f.tintC){o.tint=lin(f.tintC);o.tintK=f.tintK;}if(f.perfect>0){o.tint=[1,1,1];o.tintK=f.perfect*2;}return o;}
 const GRIG={};
 function ghostBones(f,g){if(g.m)return g.m;const id=f.ch.id,R=GRIG[id]||(GRIG[id]=mkRig(f.ch));R.C=charOf(id);solveRig(R,{ch:f.ch,pose:g.pose,x:g.x,y:g.y,z:g.z,ry:0,face:g.face},0,{snap:1});return g.m=R.m.slice();}
@@ -34,7 +34,7 @@ function renderWorld(dt,actors,o){
   // bodies: pose, bones, cloth
   for(const f of actors){if(f.alpha<=0&&!f.ghosts.length)continue;const air=!f.ground||f.ry<-2||f.st==='air'||(f.st==='move'&&f.mv&&f.mv.air)||f.st==='down'||f.st==='ko';
     const sh=f.shk>0?Math.sin(f.shk*150)*4.2*Math.min(1,f.shk/.1):0;poseBody(f,hitstop>0?0:dt,{plant:!air&&!(f.st==='cine'&&f.y<-3),dx:sh});if(f.alpha>0)bs.push(f);recordTrails(f);}
-  setCam();stepLights(dt);if(typeof fxFrame==='function')fxFrame(dt,actors);uploadFrame();
+  weather.off=!!o.bg;setCam();stepLights(dt);if(typeof fxFrame==='function')fxFrame(dt,actors);uploadFrame();
   // shadows
   gl.bindFramebuffer(gl.FRAMEBUFFER,RT.sh.f);gl.viewport(0,0,RT.sh.w,RT.sh.h);gl.colorMask(false,false,false,false);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.clearDepth(1);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);
   if(!imp)for(const f of bs)if(!f.noShadow)drawChar(f.rig,'shadow');if(STG&&!o.bg&&!imp)stageShadow();gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true);
@@ -46,6 +46,7 @@ function renderWorld(dt,actors,o){
     if(typeof fxImpact==='function')fxImpact(imp);}
   else{gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     if(o.bg)drawBack(o.bg);else if(STG)stageDraw();
+    if(POST.back>0)drawDim(POST.backC,POST.back);   // the world behind them goes dark; they do not
     gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);
     if(typeof fxDecals==='function')fxDecals();
     gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);

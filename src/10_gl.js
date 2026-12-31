@@ -13,7 +13,7 @@ const cv=document.getElementById('c'),X=cv.getContext('2d');
 const V={W:1280,H:720,px:1,k0:1.5,gw:1280,gh:720};
 const cam={x:0,y:-160,z:1,roll:0,shx:0,shy:0,yaw:0,pitch:.03,fov:.52,tz:0,free:null};
 const camK=()=>V.k0*cam.z;
-const POST={flash:0,flashC:'#ffffff',tint:0,tintC:'#000000',letter:0,imp:null,bloom:1,sat:1,ca:0,radial:0,rx:.5,ry:.5,speed:0,speedC:'#ffffff',exposure:1,vig:1,dark:0,spdDir:0};
+const POST={flash:0,flashC:'#ffffff',tint:0,tintC:'#000000',letter:0,imp:null,bloom:1,sat:1,ca:0,radial:0,rx:.5,ry:.5,speed:0,speedC:'#ffffff',exposure:1,vig:1,dark:0,spdDir:0,back:0,backC:'#000000'};
 /* adaptive quality: slow machines drop resolution first, then antialiasing, reflections and shadow size */
 const QUAL={lvl:0,ema:1/60,t:0,scale:[1,.85,.72,.6,.48],lock:/[?&](hq|q=)/.test(location.search)};
 {const m=/[?&]q=(\d)/.exec(location.search);if(m)QUAL.lvl=clamp(+m[1],0,4);}
@@ -169,7 +169,7 @@ function toScreen(x,y,z){const p=M4.proj(CAM3.vp,[x,-y,z||0]);return[(p[0]*.5+.5
 const SHV={m:null};
 function uploadFrame(vp,eye){
   const f=UBO.f,L=LIGHT;f.set(vp||CAM3.vp,0);
-  const c=[cam.free?CAM3.at[0]:clamp(cam.x,-700,700),110,0],kd=vnorm(L.keyD),lv=M4.look(vadd(c,kd,900),c,Math.abs(kd[1])>.95?[1,0,0]:[0,1,0]),lp=M4.ortho(-560,560,-330,330,100,1900);SHV.m=M4.mul(lp,lv);f.set(SHV.m,16);
+  const c=[cam.free?CAM3.at[0]:clamp(cam.x,-700,700),cam.free?Math.max(110,CAM3.at[1]):110,0],kd=vnorm(L.keyD),lv=M4.look(vadd(c,kd,900),c,Math.abs(kd[1])>.95?[1,0,0]:[0,1,0]),lp=M4.ortho(-560,560,-330,330,100,1900);SHV.m=M4.mul(lp,lv);f.set(SHV.m,16);
   let o=32;const s4=(a,w)=>{f[o++]=a[0];f[o++]=a[1];f[o++]=a[2];f[o++]=w;},e=eye||CAM3.eye;
   s4(e,VT.t);s4(kd,L.shadow);s4(L.keyC,L.wind);s4(L.ambS,0);s4(L.ambG,0);s4(vnorm(L.rimD),1);s4(L.rimC,1);s4(L.fogC,L.fogD);f[o++]=L.fogH;f[o++]=vlen(vsub(CAM3.at,CAM3.eye))+L.fogS;f[o++]=L.fogM;f[o++]=L.hazeK;
   const pl=[];for(const q of FRAMEL)pl.push([q,q.k]);for(const q of PLIGHTS)pl.push([q,q.k*Math.pow(1-q.t/q.l,1.6)]);
@@ -206,11 +206,13 @@ function initPost(){
     else col=texture(uT,uv).rgb;
     vec3 bl=texture(uB,uv).rgb;col+=bl*uA.x;
     // light shafts from the sun, taken from the blurred bright parts
-    if(uSc.z>.001){vec2 d=(uSc.xy-uv);vec3 s=vec3(0.);float j=h21(gl_FragCoord.xy+3.);for(int i=0;i<12;i++){float k=(float(i)+j)/12.;s+=texture(uB,uv+d*k*.85).rgb*(1.-k);}col+=s/12.*uSc.z;}
+    if(uSc.z>.001){vec2 d=(uSc.xy-uv);vec3 s=vec3(0.);float j=h21(gl_FragCoord.xy+3.);for(int i=0;i<12;i++){float k=(float(i)+j)/12.;s+=min(texture(uB,uv+d*k*.85).rgb,vec3(1.1))*(1.-k);}col+=s/12.*uSc.z;}
     col*=uA.y;
     // grade: shadows, mids, highlights each pushed toward the stage's palette
     float l=dot(col,vec3(.25,.62,.13));col=mix(vec3(l),col,uA.z);float lt=l/(1.+l);col*=mix(uG0.rgb,mix(uG1.rgb,uG2.rgb,smoothstep(.35,.85,lt)),smoothstep(.0,.35,lt));
     col=mix(col,uTi.rgb,uTi.a);
+    // light too strong for the screen keeps its colour, and only the very heart of it goes white
+    float mx=max(col.r,max(col.g,col.b));if(mx>.8){float e=log2(mx/.8);col=mix(col/mx,vec3(1.),smoothstep(1.2,5.2,e)*.95)*(.8+1.5*(1.-exp(-e*.5)));}
     col=aces(col);
     // speed lines, drawn on like ink over the frame
     if(uSp.a>.001){float an=atan(c.y,c.x*uV.y);float n=h11(floor(an*46.)+floor(uTime*20.)*7.);float n2=h11(floor(an*46.)*3.1+floor(uTime*20.));float r=length(c*vec2(uV.y,1.));float w=smoothstep(.62,1.,n)*smoothstep(.28+n2*.25,.75,r);col=mix(col,uSp.rgb,w*uSp.a);}

@@ -213,7 +213,7 @@ DEF.gojo=ch=>{Object.assign(ch,{sign:1,pockets:1,yaw0:.46,tilt:0});
   s.cut([...s.trunk,...s.uarm,...s.farm],un,{off:1.5,y0:84,slv:57.5,fold:.42,neck:153,nr:6,pid:2});s.layer([cone(3,[-1.6,148,0],[-.6,158.8,0],8.2,7.7,{k:2})],un,{h:1,bw:[s.neck[0],s.ribs[0]],soft:5,mod:(d,x,y,z)=>Math.max(Math.abs(d+.8)-.9,148-y,y-158.4+Math.max(0,x)*.28)});
   s.cut([...s.pelvis,...s.thigh,...s.shin],'#161a2b',{off:1.6,y0:9,y1:92,fold:.5});s.boots('#0c0e18',{top:12,sole:'#05060a',g:.7,off:.6});
   // blindfold
-  s.layer(s.head,'#0c0f1a',{off:1,h:.75,g:.3,bone:4,mod:(d,x,y,z)=>Math.max(d,158.7-y+Math.max(0,x-8)*-.2,y-168.4)});
+  s.layer(s.head,'#0c0f1a',{off:1,h:.75,g:.3,bone:4,pid:3,mod:(d,x,y,z)=>Math.max(d,158.7-y+Math.max(0,x-8)*-.2,y-168.4)});
   s.paint.face=faceKit({iris:'#2f9fff',iris2:'#e8fbff',ring:'#1a5ab0',ew:2.5,eh:1.75,ang:.12,by:3.4,brow:'#dfe6ee',bt:.6,lid:'#c9d6e4',line:'#c08a74',smirk:.5,mouth:'#8a4a40'});
   s.paint.torso=(g,side)=>{if(side==='front'){g.strokeStyle='#3c4566';g.lineWidth=.35;g.beginPath();g.moveTo(2.2,2);g.lineTo(2.2,48);g.stroke();for(const y of[10,20,30,40]){g.fillStyle='#c8a24a';g.beginPath();g.arc(4,y,.95,0,TAU);g.fill();}}};
   s.cap('#f2f6fb',{line:168.6,off:1.4});

@@ -10,7 +10,7 @@
 let CINE=null,FLASH=null;
 function puppet(ch,side){const p=mkFighter(ch,side||0,'none');p.st='cine';p.M=MOVES[ch.id];return p;}
 function resettle(f){if(f.rig){f.rig.yc=null;if(f.rig.cloth)f.rig.cloth.first=1;}f.wtr=[];f.wt2=[];f.eyeTr=[[],[]];f.live=null;}
-const POST0={flash:0,tint:0,dark:0,sat:1,radial:0,speed:0,exposure:1,bloom:1,ca:0,imp:null};
+const POST0={flash:0,tint:0,dark:0,sat:1,radial:0,speed:0,exposure:1,bloom:1,ca:0,imp:null,back:0,backC:'#000000'};
 function playCine(C){
   CINE=Object.assign({i:0,t:0,rt:0,S:{},extra:[]},C);
   for(const f of FTR){f.st='cine';f.ghosts.length=0;f.alpha=1;f.hot=0;f.ry=0;f.wtr=[];f.wt2=[];f.ex=0;f.dis=0;}
@@ -35,8 +35,8 @@ function updCine(rdt){
   if(C.t>=sh.d){if(sh.exit)sh.exit(C.S,C);C.i++;C.t=0;if(C.i>=C.shots.length){endCine();return dt;}enterShot();const n=C.shots[C.i];if(n.upd)n.upd(0,0,C.S,0,C);}
   return dt;
 }
-function endCine(){const C=CINE;CINE=null;Object.assign(POST,POST0);cam.roll=0;cam.free=null;
-  for(const f of FTR){f.alpha=1;f.hot=0;f.hide=0;f.ghosts.length=0;f.z=0;f.auraK=0;f.dis=0;f.tintC=null;f.faceSet=null;f.look=null;f.talk=0;f.ctrail=null;resettle(f);if(f.st==='cine'){f.st='idle';f.t=0;f.y=0;f.ry=0;f.ground=1;f.mv=null;}}
+function endCine(){const C=CINE;for(const c of C.extra)c.busy=0;CINE=null;Object.assign(POST,POST0);cam.roll=0;cam.free=null;
+  for(const f of FTR){f.alpha=1;f.hot=0;f.hide=0;f.ghosts.length=0;f.z=0;f.auraK=0;f.dis=0;f.veil=0;f.noShadow=0;f.tintC=null;f.faceSet=null;f.look=null;f.talk=0;f.ctrail=null;resettle(f);if(f.st==='cine'){f.st='idle';f.t=0;f.y=0;f.ry=0;f.ground=1;f.mv=null;}}
   if(C.done)C.done(C.S,C);}
 function skipCine(){const C=CINE;AU.skip=true;try{let n=0;while(CINE===C&&n++<4000)updCine(.05);}finally{AU.skip=false;}}
 function renderCine(rdt){
@@ -90,7 +90,9 @@ const CUTS={};
 const HURTS=['hurtH','hurtM','hurtL'];
 function fly(f,dt,g,bounce){f.vy+=(g||2400)*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.vz)f.z+=f.vz*dt;if(f.y>0){f.y=0;if(bounce&&f.vy>200){f.vy*=-.3;f.vx*=.5;if(f.vz)f.vz*=.5;dust(f.x,10,0,1.2);SFX.land(.8);}else{f.vy=0;f.vx*=.8;if(f.vz)f.vz*=.8;}}}
 /* light on the lens when the eyes ignite */
-function eyeFlare(f,a,len){if(a<=0||!f.rig||!f.rig.ok)return;const h=bonePt(f.rig,4,[11.6,163.4,0]),x=h[0],y=-h[1],z=h[2],c=f.ch.col;card('flare',{x,y,z,s:len||120,c,c2:'#ffffff',a,k:2.4,e:1,push:8,add:1});card('glow',{x,y,z,s:26,c,a:a*.8,k:1.6,push:6});glowLight(x,y,c,220,2.2*a,z+30);}
+function eyeFlare(f,a,len){if(a<=0||!f.rig||!f.rig.ok)return;const h=bonePt(f.rig,4,[11.6,163.4,0]),x=h[0],y=-h[1],z=h[2],c=f.ch.col,d=Math.hypot(...vsub(CAM3.eye,[h[0],h[1],h[2]])),q=d/250*(len||40)/40;
+  // measured against the lens, not the world: it is a mark on the glass
+  card('flare',{x,y,z,s:74*q,c,c2:'#ffffff',a,k:1.9,e:1,push:Math.min(8,d*.1),add:1});card('glow',{x,y,z,s:9*q,c,a:a*.7,k:1.3,push:Math.min(6,d*.08)});glowLight(x,y,c,150,.9*a,z+30);}
 /* cuts that hang in the air until they are told to open */
 function drawCuts(S,col,open){if(!S.cuts)return;for(const c of S.cuts){const age=gameT-c.t,g=Math.min(1,age*16),L=c.len*(open?1+open*.5:g),w=open?lerp(3,26,Math.min(1,open*3))*(1-open*.85):2.4,a=open?Math.max(0,1-open*1.15):1,d=[Math.cos(c.an)*L*2,Math.sin(c.an)*L*2,(c.dz||0)*L*2];
     card('spark',{x:c.x-d[0]/2,y:c.y-d[1]/2,z:(c.z||0)-d[2]/2,d,sy:w*2.6,c:col,a,k:2.4,e:1,push:4});card('spark',{x:c.x-d[0]*.42,y:c.y-d[1]*.42,z:(c.z||0)-d[2]*.42,d:vmul(d,.84),sy:w*.9,c:'#ffffff',a,k:3,e:1,push:6});}

@@ -13,7 +13,8 @@ gl_Position=uVP*vec4(vW,1.);
 #endif
 }`;
 const FS_STAGE=`in vec3 vW,vN;in vec4 vC,vM;out vec4 o;uniform vec4 uK;${GLSL_NOISE}${GLSL_LIT}
-void main(){vec3 N=normalize(vN),Vd=normalize(uCam.xyz-vW);bool leaf=vM.z>.5;if(dot(N,Vd)<0.&&leaf)N=-N;vec3 a=pow(vC.rgb,vec3(2.2));float em=vC.a;
+// in a film the scenery between the lens and the actors steps aside
+void main(){if(uK.y>0.&&vW.y>2.&&distance(uCam.xyz,vW)<uK.y)discard;vec3 N=normalize(vN),Vd=normalize(uCam.xyz-vW);bool leaf=vM.z>.5;if(dot(N,Vd)<0.&&leaf)N=-N;vec3 a=pow(vC.rgb,vec3(2.2));float em=vC.a;
  float n=fbm3(vW*vec3(.035,.05,.035));a*=.72+.56*n;
  vec3 L=normalize(uKeyD.xyz);float sh=shadowAt(vW,N),h=dot(N,L)*.5+.5;float lit=smoothstep(.46,.6,h+(n-.5)*.12)*sh;
  vec3 amb=mix(uAmbG.rgb,uAmbS.rgb,N.y*.5+.5)*(.55+.45*vM.x);vec3 c=a*amb+a*uKeyC.rgb*lit*.92;
@@ -81,7 +82,7 @@ const STAGES={
    for(let i=0;i<9;i++)S.rock(S.r(1500,-1500),-14,S.r(-260,-820),S.r(70,26),'#2c1d1e',{sy:.5});
    // a field of dead men's swords, spears and banners
    const blade=(x,z,h,rz,rx)=>{S.put(GEO.blade([[-8,0,2.6,.9],[h*.72,0,2.2,.8]]),M4.mul(M4.trs(x,0,z,rx,S.r(6),rz),M4.trs(0,0,0,0,0,PI/2)),'#6a5a58',{g:.9});S.box(x+Math.sin(-rz)*h*.72,h*.7*Math.cos(rz),z,17,3.4,4,'#3a2a22',{rz});S.cyl(x+Math.sin(-rz)*h*.72,h*.72*Math.cos(rz),z,1.9,1.7,20,'#4a2018',{seg:6,rz,rx});};
-   for(let i=0;i<58;i++){const z=i<14?S.r(-70,-150):i<18?S.r(330,230):S.r(-150,-760);blade(S.r(1350,-1350),z,S.r(100,58),S.r(.4,-.4),S.r(.25,-.25));}
+   for(let i=0;i<54;i++){const z=i<14?S.r(-70,-150):S.r(-150,-760);blade(S.r(1350,-1350),z,S.r(100,58),S.r(.4,-.4),S.r(.25,-.25));}
    for(let i=0;i<16;i++){const x=S.r(1300,-1300),z=S.r(-130,-700),h=S.r(250,170),rz=S.r(.2,-.2);S.cyl(x,0,z,2.2,1.6,h,'#3a251c',{seg:6,rz});S.put(GEO.blade([[0,0,1,1],[6,0,4.4,1],[24,0,.1,.1]]),M4.mul(M4.trs(x-Math.sin(rz)*h,h*Math.cos(rz)-2,z,0,0,rz),M4.trs(0,0,0,0,0,PI/2)),'#8a7a76',{g:.9});}
    for(const[x,z,h,c]of[[-560,-240,330,'#7c1a18'],[-250,-430,380,'#5e1216'],[390,-300,350,'#7c1a18'],[760,-420,390,'#4a1418'],[-900,-380,360,'#5e1216'],[1080,-260,340,'#7c1a18']]){S.cyl(x,0,z,4,3,h,'#2c1a16',{seg:7,rz:.03});S.mv.push({k:'flag',x:x+3,y:h-6,z,w:74,h:h*.52,c,n:hash(x)});S.box(x+38,h-6,z,82,4,4,'#2c1a16');}
    for(const[x,z]of[[-640,-160],[620,-190],[180,-520]]){S.lathe(x,34,z,[[40,-3],[44,0],[40,3],[36,3],[36,-3],[40,-3]],'#33211b',{seg:18,rx:PI/2-.35,ry:S.r(1)});for(let i=0;i<4;i++)S.box(x,31,z,78,5,3,'#33211b',{rz:i*PI/4,rx:-.35});}
@@ -114,7 +115,7 @@ const STAGES={
    for(let i=-5;i<=5;i++){const x=i*330+165;S.box(x,0,-560,96,26,96,dk).box(x,26,-560,70,520,70,st).box(x,520,-560,96,30,96,dk);for(let k=0;k<4;k++)S.box(x,90+k*120,-560,78,14,78,ir,{g:.7});
      const pts=[];for(let k=0;k<=12;k++){const a=k/12*PI;pts.push([x+165-Math.cos(a)*165,545+Math.sin(a)*120,-560,24,30]);}S.tube(pts,st,{seg:4});}
    S.box(0,0,-1160,4200,1400,80,'#241c1a');for(let i=-6;i<=6;i++)S.box(i*340,0,-1110,60,1200,50,dk);
-   S.lathe(0,250,-1105,[[330,-30],[352,0],[330,30],[262,30],[262,-30],[330,-30]],ir,{seg:40,rx:PI/2,g:.8}).lathe(0,250,-1098,[[0,0],[264,0]],'#ffb040',{seg:36,rx:PI/2,e:1});for(let i=-3;i<=3;i++)S.box(i*74,-10,-1086,20,520,18,'#1a1312',{g:.5});for(const y of[110,250,390])S.box(0,y,-1084,540,18,18,'#1a1312',{g:.5});
+   S.lathe(0,250,-1105,[[330,-30],[352,0],[330,30],[262,30],[262,-30],[330,-30]],ir,{seg:40,rx:PI/2,g:.8}).lathe(0,250,-1098,[[0,0],[264,0]],'#d8641c',{seg:36,rx:PI/2,e:.62});for(let i=-3;i<=3;i++)S.box(i*74,-10,-1086,20,520,18,'#1a1312',{g:.5});for(const y of[110,250,390])S.box(0,y,-1084,540,18,18,'#1a1312',{g:.5});
    for(let i=0;i<20;i++){const a=i/20*TAU;S.lathe(Math.cos(a)*341,250+Math.sin(a)*341,-1066,[[0,14],[10,10],[13,0]],'#6a5a52',{seg:8,rx:PI/2,g:.9});}
    for(const x of[-900,900]){S.lathe(x,0,-820,[[150,0],[190,60],[196,220],[160,250],[140,250],[150,220],[0,200]],ir,{seg:24,g:.7}).lathe(x,206,-820,[[0,0],[150,0]],'#ffa030',{seg:24,e:1});S.fires.push([x,-260,-780,'#ff7a22',620,1.6]);}
    S.fires.push([0,-260,-960,'#ff8a2a',1150,1.3]);
@@ -233,7 +234,7 @@ function stageMovers(P){for(const m of STG.c.mv){
       for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i;d.t(a,a+nx+1,a+1);d.t(a+1,a+nx+1,a+nx+2);}d.up(1);gl.disable(gl.CULL_FACE);drawMesh(d);gl.enable(gl.CULL_FACE);}}}
 let _mvP=null;
 function drawMoved(P,mesh,m){if(!_mvP)_mvP=mkProg(VS_STAGE.replace('out vec3 vW,vN;','uniform mat4 uMd;out vec3 vW,vN;').replace('vW=aP;float','vW=(uMd*vec4(aP,1.)).xyz;float').replace('vN=aN.xyz;','vN=mat3(uMd)*aN.xyz;'),FS_STAGE);const u=useProg(_mvP);gl.uniformMatrix4fv(u.uMd,false,m);stageU(u);drawMesh(mesh);useProg(PG.st);}
-function stageU(u){gl.uniform4f(u.uK,1,0,0,0);if(u.uShM){gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,RT.sh.t);gl.uniform1i(u.uShM,4);}}
+function stageU(u){gl.uniform4f(u.uK,1,cam.free&&CINE?Math.hypot(...vsub(CAM3.eye,CAM3.at))*.8:0,0,0);if(u.uShM){gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,RT.sh.t);gl.uniform1i(u.uShM,4);}}
 function stageShadow(){useProg(PG.stD);gl.enable(gl.CULL_FACE);gl.disable(gl.CULL_FACE);if(QUAL.lvl<3)drawMesh(STG.c.near);gl.enable(gl.CULL_FACE);}
 function drawSky(D){gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);const u=useProg(PG.sky);gl.uniformMatrix4fv(u.uIV,false,M4.inv(CAM3.vp));const a=new Float32Array(28);D.sky.forEach((s,i)=>{const c=lin(s[0]);a.set([c[0],c[1],c[2],s[1]],i*4);});gl.uniform4fv(u.uSk,a);
   const sc=lin(D.sun[2]);gl.uniform4f(u.uSu,D.sun[0][0],D.sun[0][1],D.sun[0][2],D.sun[1]);gl.uniform4f(u.uSuC,sc[0],sc[1],sc[2],D.sun[3]);const cl=D.cloud||[0,1,0,0,'#fff','#000'],b=STG&&STG.bolt>0?STG.bolt*2.4:0,c1=lin(cl[4]),c2=lin(cl[5]);gl.uniform4f(u.uCl,cl[0],cl[1],cl[2],cl[3]);gl.uniform4f(u.uClC,c1[0]+b*.6,c1[1]+b*.8,c1[2]+b,1);gl.uniform4f(u.uClD,c2[0]+b*.2,c2[1]+b*.3,c2[2]+b*.4,1);gl.uniform4f(u.uSt,D.stars?1:0,D.sun[4]?1:0,0,2.9);fsTri();gl.depthMask(true);}
@@ -270,8 +271,11 @@ void main(){vec4 a=uIV*vec4(vUV*2.-1.,-1.,1.),b=uIV*vec4(vUV*2.-1.,1.,1.);vec3 d
  else if(uP.x<2.5)q=uA.rgb;
  else{q=mix(uB.rgb,uA.rgb,smoothstep(-.12,.55,d.y));q+=uB.rgb*exp(-abs(d.y)*9.)*.6;}
  o=vec4(q*uP.z,1.);}`;
+function drawDim(c,a){if(!PG.back)PG.back=mkProg(VS_FS,FS_BACK);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendColor(0,0,0,a);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);const u=useProg(PG.back),q=lin(c);gl.uniform4f(u.uP,2,0,1,0);gl.uniform4f(u.uA,q[0],q[1],q[2],1);fsTri();gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);}
 function drawBack(b){if(typeof b==='string')b={k:b};if(b.k==='dim'){if(STG)stageDraw();return;}
   if(!PG.back)PG.back=mkProg(VS_FS,FS_BACK);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.disable(gl.CULL_FACE);const u=useProg(PG.back);gl.uniformMatrix4fv(u.uIV,false,M4.inv(CAM3.vp));const k={burst:0,void:1,black:2,grad:3}[b.k]||0,A=lin(b.c||'#000000'),Bc=lin(b.c2||'#ffffff');gl.uniform4f(u.uP,k,b.warp===undefined?.6:b.warp,b.gain||1,0);gl.uniform4f(u.uA,A[0],A[1],A[2],1);
   if(k===1){const s=b.dir||[0,.3,-1];gl.uniform4f(u.uB,s[0],s[1],s[2],b.r||.3);}else gl.uniform4f(u.uB,Bc[0],Bc[1],Bc[2],1);let cx=.5,cy=.5;if(b.at){const p=toScreen(b.at[0],b.at[1],b.at[2]||0);cx=p[0]/V.W;cy=1-p[1]/V.H;}gl.uniform4f(u.uCt,cx,cy,V.W/V.H,0);fsTri();gl.depthMask(true);
-  if(b.floor){gl.enable(gl.DEPTH_TEST);if(!PG.glass)PG.glass=mkProg(VS_GROUND,`in vec3 vW;out vec4 o;uniform vec4 uP;${GLSL_NOISE}void main(){vec3 d=normalize(vW-uCam.xyz);float f=pow(1.-abs(d.y),5.);float r=length(vW.xz-uP.xy);float w=sin(r*.06-uTime*3.)*exp(-r*.004);o=vec4((vec3(.012,.02,.06)+vec3(.25,.5,1.)*f*.5+vec3(.4,.7,1.)*w*.05)*uP.z,1.);}`);if(!drawBack.g){const g=new MeshB();g.v([-5000,0,5000],[0,1,0],[0,0,0],[1,0,0]);g.v([5000,0,5000],[0,1,0],[0,0,0],[1,0,0]);g.v([5000,0,-5000],[0,1,0],[0,0,0],[1,0,0]);g.v([-5000,0,-5000],[0,1,0],[0,0,0],[1,0,0]);g.t(0,1,2);g.t(0,2,3);drawBack.g=g.bake();}const q=useProg(PG.glass);gl.uniform4f(q.uP,cam.x,0,1,0);drawMesh(drawBack.g);}
+  if(b.floor){gl.enable(gl.DEPTH_TEST);if(!PG.glass)PG.glass=mkProg(VS_GROUND,`in vec3 vW;out vec4 o;uniform vec4 uP,uA,uB;${GLSL_NOISE}void main(){vec3 d=normalize(vW-uCam.xyz);float f=pow(1.-abs(d.y),5.);float r=length(vW.xz-uP.xy);float w=sin(r*.06-uTime*3.)*exp(-r*.004)*uP.w;o=vec4((uA.rgb+uB.rgb*f+uB.rgb*w*.1)*uP.z,1.);}`);if(!drawBack.g){const g=new MeshB();g.v([-5000,0,5000],[0,1,0],[0,0,0],[1,0,0]);g.v([5000,0,5000],[0,1,0],[0,0,0],[1,0,0]);g.v([5000,0,-5000],[0,1,0],[0,0,0],[1,0,0]);g.v([-5000,0,-5000],[0,1,0],[0,0,0],[1,0,0]);g.t(0,1,2);g.t(0,2,3);drawBack.g=g.bake();}const q=useProg(PG.glass);gl.uniform4f(q.uP,b.at?b.at[0]:cam.x,0,b.gain||1,b.k==='grad'?.25:1);
+    // the floor meets the backdrop at the horizon without a seam
+    if(b.k==='grad'){gl.uniform4f(q.uA,A[0]*.4,A[1]*.4,A[2]*.4,0);gl.uniform4f(q.uB,Bc[0]*1.5+A[0]*.1,Bc[1]*1.5+A[1]*.1,Bc[2]*1.5+A[2]*.1,0);}else{gl.uniform4f(q.uA,.012,.02,.06,0);gl.uniform4f(q.uB,.125,.25,.5,0);}drawMesh(drawBack.g);}
 }

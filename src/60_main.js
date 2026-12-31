@@ -92,7 +92,7 @@ function introCine(done){
   const[a,b]=FTR,mk=(f,o,k)=>({d:1.55,enter(){CU.at(f,f.side?170:-170,0,f.face);f.pose=copyPose(f.P.win);f.look=[.55,0];o.hide=1;POST.letter=1;},
       upd(u,t){const h=CU.head(f),s=f.ch.h,d=f.face;f.pose=breathe(f,mixPose(f.P.win,f.P.stance,E.io(seg01(t,.95,1.3))));POST.letter=1;
         CU.glide([[f.x+16*d,-58*s,0],210*s,-.1*d,.02,.62,.05*d],[[h[0]+14*d,h[1]+16*s,0],205*s,.62*d,.03,.56,-.02*d],E.o2(u));},
-      fx(S,t){eyeFlare(f,clamp((t-.85)*4,0,1)*clamp((1.5-t)*4,0,1)*.9,110);},
+      fx(S,t){eyeFlare(f,clamp((t-.85)*4,0,1)*clamp((1.5-t)*4,0,1)*.55,46);},
       ev:[[.95,()=>SFX.slash(.6+k*.12)],[.05,()=>SFX.whoosh&&SFX.whoosh()]],
       post(X,u,t){nameCard(f.ch.name,f.ch.title,clamp(t*3.5,0,1)*clamp((1.55-t)*7,0,1),f.ch.col,f.side,t);},exit(){o.hide=0;}});
   const C={canSkip:true,shots:[mk(a,b,0),mk(b,a,1),
@@ -125,7 +125,7 @@ function endMatch(w){GAME.over=true;GAME.winner=w;setSt(w,'win',.2);
   if(w.side===0&&(GAME.mode==='cpu'||GAME.mode==='path'))statAdd(s=>{s.wins++;if(GAME.mode==='cpu')s.best=Math.max(s.best,GAME.diff);});
   const C={canSkip:true,shots:[{d:2.6,keep:1,enter(){w.hot=0;w.pose=breathe(w,w.P.win);w.look=[.6,0];opp(w).hide=1;},
     upd(u,t){const h=CU.head(w),s=w.ch.h,d=w.face;w.pose=breathe(w,w.P.win);POST.letter=E.o(clamp(t*2.5,0,1));CU.glide([[w.x+20*d,-70*s,0],420*s,-.35*d,.03,.58,.04*d],[[h[0]+26*d,h[1]+26*s,0],190*s,.55*d,.02,.56,-.03*d],E.ss(u));},
-    fx(S,t){eyeFlare(w,clamp((t-1.2)*3,0,1),130);},ev:[[1.2,()=>SFX.slash(.7)]],
+    fx(S,t){eyeFlare(w,clamp((t-1.2)*3,0,1)*.55,46);},ev:[[1.2,()=>SFX.slash(.7)]],
     post(X,u,t){nameCard(w.ch.name,'Wins',clamp((t-.5)*4,0,1),w.ch.col,w.side,t-.5);}}]};
   C.A=w;C.done=()=>{POST.letter=0;opp(w).hide=0;if(GAME.mode==='path'){pathAfter(w);return;}GAME.scene='results';GAME.resT=0;MENU.sel=0;};later(.4,()=>playCine(C));}
 
@@ -226,13 +226,13 @@ function sceneSelect(rdt){
   const wantS=step===2?(PICK.stage<0?b.stage:STAGE_IDS[PICK.stage]):null;
   if(wantS!==(STG?STG.id:null)){PICK.sw=(PICK.sw||0)+rdt;if(!wantS){STG=null;PICK.sw=0;}else if(PICK.sw>.22){loadStage(wantS);PICK.sw=0;}}else PICK.sw=0;
   if(!STG){Object.assign(LIGHT,STUDIO.L);LIGHT.rimC=vlerp(lin(a.col,2.2),lin(step?b.col:a.col,2.2),.5);Object.assign(GRADE,STUDIO.G);}
-  const fv=.5,D=430,wd=2*D*Math.tan(fv/2)*W/H,sway=Math.sin(gameT*.35)*.05;CU.orb([0,-70,0],D,sway,.03,fv,0);cam.free.at[1]=66;cam.free.eye[1]=80;
+  const fv=.5,D=520,wd=2*D*Math.tan(fv/2)*W/H,sway=Math.sin(gameT*.35)*.05;CU.orb([0,-70,0],D,sway,.03,fv,0);cam.free.at[1]=80;cam.free.eye[1]=96;
   const P=pvp?[.25,.75]:step===0?[.27,1.4]:step===1?[.13,.42]:[.2,.5],bodies=[];
   const fa=selBody(0,a,P[0],1,wd,rdt,1,la);if(fa)bodies.push(fa);if(pvp||step>0){const fb=selBody(1,b,P[1],-1,wd,rdt,1,lb);if(fb)bodies.push(fb);}else SELS[1].id=null;
   const foc=step===1?b:a;SCENEFX=()=>{bodies.forEach((f,i)=>{const k=clamp(SELS[i].t*3,0,1);if(!STG){card('sigil',{x:f.x,y:-.6,z:0,s:88*k,face:'g',c:f.ch.col,a:.5,an:gameT*.15*(i?-1:1),k:1.4});card('glow',{x:f.x,y:-1,z:0,s:150,face:'g',c:f.ch.col,a:.35,k:.8});}
       if(rnd()<.25)pt({x:f.x+rnd(80,-80),y:-rnd(20,0),z:rnd(60,-60),vx:0,vy:-rnd(60,20),l:rnd(2,1),s:rnd(2.4,1),c:f.ch.col,t:'ember',g:-10});});};
   updFX(rdt);tickTimers(rdt);updCamFX(rdt);if(STG)updStage(rdt);
-  if(GLOK)renderWorld(rdt,bodies,{bg:STG?null:{k:'grad',c:mixC(foc.col,'#000000',.95),c2:mixC(foc.col,'#000000',.72),floor:1}});SCENEFX=null;
+  if(GLOK)renderWorld(rdt,bodies,{bg:STG?null:{k:'grad',c:mixC(foc.col,'#000000',.95),c2:mixC(foc.col,'#000000',.76),floor:1}});SCENEFX=null;
   ui0();shade('b',.92,.42);shade('t',.6,.2);
   const steps=pvp?['CHOOSE YOUR SHADOWS','','STAGE']:GAME.mode==='train'?['CHOOSE YOUR SHADOW','CHOOSE A TRAINING PARTNER','STAGE']:['CHOOSE YOUR SHADOW','CHOOSE YOUR OPPONENT','THE FIGHT'];
   txt(steps[step],W*.05,H*.085,24,{w:900,it:1,track:1,sh:1});
@@ -252,7 +252,7 @@ function sceneSelect(rdt){
       drawMoveList(ch,x,y,{short:1,gap:17,cw:96});}}
   const rows=GAME.mode==='cpu'?['diff','stage','go']:['stage','go'];
   if(step===2){const sid=PICK.stage<0?'AUTO':STAGES[STAGE_IDS[PICK.stage]].name,lab={diff:'◀   '+AIL[GAME.diff].name+'   ▶',stage:'◀   '+sid+'   ▶',go:'FIGHT'},x=W*.68;big(a,W*.05,H*.18,'left',0,34);txt('VS',W*.05+4*S,H*.18+44*S,16,{w:900,it:1,c:'#c9ccda',sh:1});big(b,W*.05,H*.18+80*S,'left',0,34);
-    if(GAME.mode==='cpu')txt('DIFFICULTY',x+8*S,H*.3-30*S,0,{});menuItems(rows.map(r=>lab[r]),x,H*.32,20,46,'left',{w:300,col:a.col});}
+    menuItems(rows.map(r=>lab[r]),x,H*.32,20,46,'left',{w:300,col:a.col});}
   hints(step===2?[['↑ ↓','CHOOSE'],['← →','CHANGE'],['ENTER','CONFIRM'],['ESC','BACK']]:pvp?[['P1',kn(0,'l')+' '+kn(0,'r')+'  +  '+kn(0,'L')],['P2',kn(1,'l')+' '+kn(1,'r')+'  +  '+kn(1,'L')],['ESC','BACK'],['','KEYS: TITLE > CONTROLS']]:[['← →','CHOOSE'],['ENTER','CONFIRM'],['ESC','BACK']],{y:14});
   // input
   const nv=nav(pvp&&step<2),locked=i=>spec(L[i]).lock,act=k=>{SELS[k].act=1;SELS[k].at=0;SFX.pick();SFX.slash(.8);};
