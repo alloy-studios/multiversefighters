@@ -96,8 +96,9 @@ class MeshB{
       for(let k=0;k<4;k++){u8[b+16+k]=cl(this.C[i*4+k]);u8[b+20+k]=cl(this.M[i*4+k]);u8[b+24+k]=this.J[i*4+k];u8[b+28+k]=cl(this.W[i*4+k]);}}
     return mkMesh(u8,this.I,n);}
 }
-function mkMesh(u8,idx,n){const vao=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer(),big=n>65535;gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);
-  vLayout();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,big?new Uint32Array(idx):new Uint16Array(idx),gl.STATIC_DRAW);gl.bindVertexArray(null);
+function mkMesh(u8,idx,n){if(!gl)return{u8,idx:n>65535?new Uint32Array(idx):new Uint16Array(idx),nv:n};   // on a worker: only the numbers
+  const vao=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer(),big=n>65535;gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,u8,gl.STATIC_DRAW);
+  vLayout();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx.buffer?idx:big?new Uint32Array(idx):new Uint16Array(idx),gl.STATIC_DRAW);gl.bindVertexArray(null);
   return{vao,vb,ib,n:idx.length,ty:big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT};}
 function vLayout(){const A=(l,s,t,nm,o)=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,t,nm,VSTRIDE,o);};
   A(0,3,gl.FLOAT,false,0);A(1,4,gl.BYTE,true,12);A(2,4,gl.UNSIGNED_BYTE,true,16);A(3,4,gl.UNSIGNED_BYTE,true,20);gl.enableVertexAttribArray(4);gl.vertexAttribIPointer(4,4,gl.UNSIGNED_BYTE,VSTRIDE,24);A(5,4,gl.UNSIGNED_BYTE,true,28);}

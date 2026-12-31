@@ -3,8 +3,10 @@
    BODY — the anatomy every fighter is sculpted from, the tailoring that
    cuts clothes out of it, hands with real fingers, hair, and faces.
    ======================================================================= */
+/* a mesh that ignores everything: lets a fighter's recipe run just for its cloth, face and settings */
+const NOB={P:[],N:[],C:[],M:[],J:[],W:[],I:[],n:0,v(){return 0;},t(){},put(){return this;}};
 class Sculpt{
-  constructor(ch,o){o=o||{};this.ch=ch;this.o=o;const w=this.w=o.sw||1;ch.rw=w;this.B=new MeshB();this.J=restJ(w);this.cloth=[];this.paint={};this.aoParts=[];
+  constructor(ch,o){o=o||{};this.ch=ch;this.o=o;const w=this.w=o.sw||1;ch.rw=w;this.B=Sculpt.DRY?NOB:new MeshB();this.J=restJ(w);this.cloth=[];this.paint={};this.aoParts=[];
     const m=o.ms===undefined?1:o.ms,f=o.fem?1:0,hp=o.hip||1,ws=o.waist||1,lg=o.leg||1,am=o.arm||1,J=this.J,z1=8.6*w;this.m=m;this.f=f;
     const both=fn=>[...fn('F',1),...fn('B',-1)],b=(k,F,Bb)=>k==='F'?F:Bb;
     this.pelvis=[ball(0,[-.3,97,0],[8.6,9.5,(12+f*.6)*hp],{k:7}),...both((k,q)=>[ball(0,[-4.4-f*.6,92.5,q*5.7*hp],[6.4+f*1,7.2,6.3],{k:5})])];
@@ -28,7 +30,7 @@ class Sculpt{
   legZ(y){return 8.6*this.w+(94.1-y)/43.55*6.3;}
   armU(y,z){const q=z<0?-1:1;return(y-143)*AD[1]+(z*q-16.5*this.w)*AD[2];}
   /* one sculpted layer. o: {off, mod(d,x,y,z), h, e, g(loss), line, pid, soft, bw(parts used for weights)} ; col: hex | fn(x,y,z,n)->hex */
-  layer(parts,col,o){o=o||{};const f=field(parts,o.off,o.mod),b=bounds(parts,(o.off||0)+(o.pad||2.5)),h=o.h||1.45,g=sculpt(f,o.lo||b[0],o.hi||b[1],h),bw=o.bw||parts.filter(p=>!p.cut),B=this.B,b0=B.n,fl=typeof col==='function',lp=vc(fl?'#fff':col,o.e);
+  layer(parts,col,o){if(Sculpt.DRY)return this;o=o||{};const f=field(parts,o.off,o.mod),b=bounds(parts,(o.off||0)+(o.pad||2.5)),h=o.h||1.45,g=sculpt(f,o.lo||b[0],o.hi||b[1],h),bw=o.bw||parts.filter(p=>!p.cut),B=this.B,b0=B.n,fl=typeof col==='function',lp=vc(fl?'#fff':col,o.e);
     const line=o.line===undefined?1:o.line,pid=(o.pid||0)/4,gl_=o.g===undefined?.12:o.g;
     for(let i=0;i<g.P.length;i+=3){const x=g.P[i],y=g.P[i+1],z=g.P[i+2],n=[g.N[i],g.N[i+1],g.N[i+2]],[j,w]=o.bone!==undefined?[[o.bone],[1]]:weigh(bw,x,y,z,o.soft);let c=lp;if(fl){const q=col(x,y,z,n);c=Array.isArray(q)?q:vc(q,o.e);}
       B.v([x,y,z],n,c,[1,gl_,line,pid],j,w);}
@@ -38,7 +40,7 @@ class Sculpt{
   /* the same piece on both sides */
   pair(g,m,col,bF,bB,o){this.solid(g,m,col,bF,o);const k=M4.mul(M4.trs(0,0,0,0,0,0,1,1,-1),m||M4.id());return this.solid(g,k,col,bB,o);}
   /* ambient occlusion from the body's own field, then upload */
-  finish(){const B=this.B,f=field(this.aoParts,0),n=B.n;for(let i=0;i<n;i++){const x=B.P[i*3],y=B.P[i*3+1],z=B.P[i*3+2],nx=B.N[i*3],ny=B.N[i*3+1],nz=B.N[i*3+2];if(B.J[i*4]>=17&&B.J[i*4]<37)continue;
+  finish(){if(Sculpt.DRY)return this;const B=this.B,f=field(this.aoParts,0),n=B.n;for(let i=0;i<n;i++){const x=B.P[i*3],y=B.P[i*3+1],z=B.P[i*3+2],nx=B.N[i*3],ny=B.N[i*3+1],nz=B.N[i*3+2];if(B.J[i*4]>=17&&B.J[i*4]<37)continue;
       const a=f(x+nx*3.5,y+ny*3.5,z+nz*3.5)/3.5,b=f(x+nx*8,y+ny*8,z+nz*8)/8;B.M[i*4]=clamp(.25+.42*clamp(a,0,1)+.42*clamp(b,0,1),0,1);}
     return{mesh:B.bake(),cloth:this.cloth,paint:this.paint,verts:n};}
   /* ---------------- standard pieces ---------------- */

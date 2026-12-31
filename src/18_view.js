@@ -6,7 +6,7 @@
 const CAMX={tr:0,punch:0,seed:0,kick:0,kd:0};
 function shake(a){CAMX.tr=Math.min(1,CAMX.tr+a/22);}
 function camPunch(a){CAMX.punch=Math.min(.25,CAMX.punch+a);}
-function updCamFX(dt){CAMX.tr=Math.max(0,CAMX.tr-dt*2);CAMX.punch=Math.max(0,CAMX.punch-dt*.9);CAMX.seed+=dt;
+function updCamFX(dt){POST.flash=Math.max(0,POST.flash-dt*4.5);CAMX.tr=Math.max(0,CAMX.tr-dt*2);CAMX.punch=Math.max(0,CAMX.punch-dt*.9);CAMX.seed+=dt;
   // two slow waves, not noise: a knock you feel, not a buzz
   const s=CAMX.tr*CAMX.tr*17*V.k0,t=CAMX.seed;cam.shx=(Math.sin(t*47)+Math.sin(t*31+1)*.6)*.62*s;cam.shy=(Math.sin(t*41+2)+Math.sin(t*59)*.5)*.62*s;}
 /* the fight camera keeps its own state; punches, KO push-ins and flashes are laid on top */
@@ -27,7 +27,7 @@ const accOf=ch=>lin(ch.col);
 function bodyOpts(f){const o={acc:accOf(f.ch),accK:.55,face:faceOf(f),alpha:f.alpha===undefined?1:f.alpha,dis:f.dis||0,hot:f.hot&&f.hot!==true?f.hot:f.hot?1:0};
   if(f.flash>0){o.tint=[1,1,1];o.tintK=Math.min(1,f.flash/.12)*.55;}if(f.st==='frozen'){o.tint=lin('#5ab8ff');o.tintK=.4+.1*Math.sin(gameT*30);}if(f.tintC){o.tint=lin(f.tintC);o.tintK=f.tintK;}if(f.perfect>0){o.tint=[1,1,1];o.tintK=f.perfect*2;}return o;}
 const GRIG={};
-function ghostBones(f,g){if(g.m)return g.m;const id=f.ch.id,R=GRIG[id]||(GRIG[id]=mkRig(f.ch));R.C=charOf(id);solveRig(R,{ch:f.ch,pose:g.pose,x:g.x,y:g.y,ry:0,face:g.face},0,{snap:1});return g.m=R.m.slice();}
+function ghostBones(f,g){if(g.m)return g.m;const id=f.ch.id,R=GRIG[id]||(GRIG[id]=mkRig(f.ch));R.C=charOf(id);solveRig(R,{ch:f.ch,pose:g.pose,x:g.x,y:g.y,z:g.z,ry:0,face:g.face},0,{snap:1});return g.m=R.m.slice();}
 /* o: bg (a backdrop from BACKS instead of the stage), imp (impact frame {bg,ink}), noStage, extra(pass) */
 function renderWorld(dt,actors,o){
   o=o||{};const imp=o.imp||POST.imp,bs=[];VT.t+=FRAMEDT;

@@ -5,7 +5,8 @@
    Knees flex backward (<=0), elbows forward (>=0). y pushes the hips down (crouch).
    ======================================================================= */
 const SK={THIGH:44,SHIN:44,ANK:6,SP1:22,SP2:28,NECK:9,HR:11,UA:31,FA:29,HAND:9,HIP:92};
-const _PKEYS=['x','y','lean','ch','hd','pt'],_ANG=['rot','wa','wb'];
+// in depth: tw torso twist, yw whole body turned, rl rolled, hy head turned; zF zB hands and lzF lzB feet toward us
+const _PKEYS=['x','y','lean','ch','hd','pt','tw','yw','rl','hy','zF','zB','lzF','lzB'],_ANG=['rot','wa','wb'];
 function P(o){return Object.assign({x:0,y:0,lean:0,ch:0,hd:0,rot:0,wa:0,wb:0,wl:1,pt:0,gF:0,gB:0,
   aF:[.3,.4,0],aB:[.2,.45,0],lF:[-.15,-.1,0],lB:[.15,-.2,0]},o);}
 /* two-bone IK in the pose convention, knee pointing forward */
@@ -25,7 +26,7 @@ function SP(o){
 function copyPose(p){const o=Object.assign({},p);o.aF=p.aF.slice();o.aB=p.aB.slice();o.lF=p.lF.slice();o.lB=p.lB.slice();return o;}
 function mixPose(a,b,t){
   const o={};
-  for(const k of _PKEYS)o[k]=lerp(a[k]||0,b[k]||0,t);
+  for(const k of _PKEYS){const v=lerp(a[k]||0,b[k]||0,t);if(v||k in a)o[k]=v;}
   // angles that spin (weapon, whole body) take the short way unless a key steps > 1.25 half-turns
   for(const k of _ANG){const A=a[k]||0;let d=(b[k]||0)-A;while(d>3.93)d-=TAU;while(d<-3.93)d+=TAU;o[k]=A+d*t;}
   for(const k of['aF','aB','lF','lB']){const A=a[k],B=b[k];o[k]=[lerp(A[0],B[0],t),lerp(A[1],B[1],t),lerp(A[2]||0,B[2]||0,t)];}

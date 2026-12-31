@@ -291,7 +291,7 @@ WIN.naruto=SP({fx:[10,-12],y:2,lean:-.06,hd:-.18,aF:[2.95,.2,0],aB:[.15,.4,0]});
  S:{cls:'S',d:.66,k:[[0,'stance'],[.1,GP({fx:[22,-32],y:22,lean:.1,aF:[.9,1.6,0],gF:1,aB:[1.0,1.5,0],gB:1}),'o'],[.2,palm,'s'],[.46,palm,'l'],[.66,'stance','io']],
    rm:[[0,0],[.1,0],[.2,110,0,'s'],[.46,120],[.66,124]],hot:[.08,.5],
    hits:[H_(.18,.38,{seg:'aF',r:24,dmg:11,multi:.07,hs:.32,kb:12,stop:.03,fx:'rasen'}),H_(.4,.46,{seg:'aF',r:28,dmg:46,kb:520,lift:300,kd:1,hs:.6,stop:.1,fx:'rasen'})],
-   on:[[.04,f=>{SFX.charge&&SFX.charge(.4);effs.push({t:0,l:.5,glow:1,d(c,p){if(f.st!=='move'||f.mk!=='S')return;const h=trailSeg(f)[1];rasenganFX(c,h[0]+12*f.face,h[1],lerp(8,22,E.o(Math.min(1,p*3))),gameT,1);}});}],
+   on:[[.04,f=>{SFX.charge&&SFX.charge(.4);rasenHand(f,.04,.5,24);}],
        [.4,f=>{if(f.landed){const h=trailSeg(f)[1];ring(h[0],h[1],NARUTO_RS,10,140,.4,6);ring(h[0],h[1],'#ffffff',6,80,.25,3);SFX.boom&&SFX.boom(.6);}}]]},
  // SHADOW CLONES — the seal, a puff of smoke, and two of him running in
  FS:{cls:'S',d:.5,k:[[0,'stance'],[.08,seal,'o'],[.36,seal,'l'],[.5,'stance','io']],hot:[.08,.36],

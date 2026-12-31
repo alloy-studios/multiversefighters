@@ -4,10 +4,10 @@
    It plays through the same input channel a human does.
    ======================================================================= */
 const AIL=[
- {name:'NOVICE',react:.42,block:.2,aa:.08,punish:.15,combo:.25,aggr:.9,throwP:.03,ult:.3,tech:.05},
- {name:'FIGHTER',react:.28,block:.5,aa:.35,punish:.45,combo:.6,aggr:1.3,throwP:.08,ult:.7,tech:.2},
- {name:'MASTER',react:.19,block:.75,aa:.6,punish:.75,combo:.85,aggr:1.6,throwP:.12,ult:.9,tech:.45},
- {name:'SHADOW',react:.12,block:.9,aa:.82,punish:.92,combo:.96,aggr:1.9,throwP:.16,ult:1,tech:.7},
+ {name:'NOVICE',react:.42,block:.2,aa:.08,punish:.15,combo:.25,aggr:.9,throwP:.03,ult:.3,tech:.05,perf:0,ex:.05,sc:0,burst:0},
+ {name:'FIGHTER',react:.28,block:.5,aa:.35,punish:.45,combo:.6,aggr:1.3,throwP:.08,ult:.7,tech:.2,perf:.04,ex:.2,sc:.08,burst:.4},
+ {name:'MASTER',react:.19,block:.75,aa:.6,punish:.75,combo:.85,aggr:1.6,throwP:.12,ult:.9,tech:.45,perf:.1,ex:.35,sc:.2,burst:.8},
+ {name:'SHADOW',react:.12,block:.9,aa:.82,punish:.92,combo:.96,aggr:1.9,throwP:.16,ult:1,tech:.7,perf:.18,ex:.5,sc:.32,burst:1.2},
 ];
 const PREF={ashen:190,vex:120,goliath:150,sol:110,morrow:360,grim:230,bolt:100,rin:240};
 const ZONER={morrow:1,ashen:.4,sol:.5,rin:.35,goliath:.25,bolt:.3,vex:.3,grim:.15};
@@ -31,11 +31,12 @@ function aiThink(f,dt){
   const seen=ai.hist[0];
   ai.cool-=dt;ai.pt-=dt;
   const dx=o.x-f.x,dist=Math.abs(dx),F=dx>0?'r':'l',B=dx>0?'l':'r';
-  const press=(b,dir,dn)=>{I[b]=1;if(dir>0)I[F]=1;if(dir<0)I[B]=1;if(dn)I.d=1;};
+  const press=(b,dir,dn)=>{I[b]=1;if(b==='S'&&f.meter>=25&&f.meter<100&&rnd()<L.ex)I.H=1;if(dir>0)I[F]=1;if(dir<0)I[B]=1;if(dn)I.d=1;};
   if(!GAME.fighting||f.st==='cine')return;
   // --- inside a move: hit-confirm into the next piece
   if(f.st==='move'){const m=f.mv;
     if(f.landed===1&&m.can&&f.mt>=m.can[0]&&!ai.decided[f.mk+f.t]){ai.decided[f.mk+f.t]=1;
+      if(f.meter>=50&&f.meter<100&&o.st==='hit'&&o.ground&&rnd()<L.sc&&m.cls!=='L'){press('D',1);return;}
       if(rnd()<L.combo){const k=f.mk;
         if(f.meter>=100&&rnd()<L.ult*.7&&o.st==='hit')press('U');
         else if(k==='L1'&&f.M.L2)press('L');else if(k==='L2'&&f.M.L3&&rnd()<.6)press('L');
@@ -43,6 +44,7 @@ function aiThink(f,dt){
         else if(k==='cH'||k==='jH')press('S',1);}}
     return;}
   if(f.st==='air'){if(dist<170&&o.ground&&f.vy>-200&&rnd()<.5)press(rnd()<.6?'H':'L');else if(dist<150&&!o.ground&&rnd()<.3)press('L');return;}
+  if(f.st==='hit'&&o.combo>=3&&f.meter>=50&&!f.burst&&f.hp<f.hpMax*.6&&rnd()<L.burst*dt*2.4){I.U=1;return;}
   if(f.st==='block'||f.st==='hit'){if(o.st!=='move')I[B]=1;return;}
   if(f.st==='thrown'){if(f.thrT<.2&&rnd()<L.tech*dt*12)press('T');return;}
   if(f.st!=='idle'&&f.st!=='land')return;

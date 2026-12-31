@@ -16,6 +16,7 @@ function mkFighter(ch,side,ctrl){
     ground:1,crouch:0,stun:0,kd:0,jug:0,inv:0,armor:0,thru:0,alpha:1,hot:0,airAtk:0,
     pose:null,from:null,bt:0,bd:1,gait:0,cloth:{},eyeTr:[[],[]],wtr:[],ghosts:[],ghostT:0,
     in:{},prev:{},buf:[],lastTap:{d:0,t:-9},combo:0,comboDmg:0,wins:0,shk:0,flash:0,hurt:'M',
+    guard:100,guardT:0,burst:0,exOn:0,ex:0,perfect:0,awayT:-9,wb:0,
     stats:{dmg:0,maxCombo:0}};
   f.P=poseSet(ch);f.M=MOVES[ch.id];f.pose=copyPose(f.P.stance);
   return f;
@@ -35,6 +36,8 @@ function pollInput(f){
   if(hd){if(f.lastTap.d===hd&&gameT-f.lastTap.t<.22){f.buf.push({b:'D',t:gameT,dir:hd*f.face,tap:1});f.lastTap.t=-9;}else f.lastTap={d:hd,t:gameT};}
   if(i.u&&!p.u)f.buf.push({b:'J',t:gameT});
   while(f.buf.length&&gameT-f.buf[0].t>BUF_T)f.buf.shift();
+  // when the guard went up: a guard raised at the last instant is a perfect one
+  const o=opp(f),aw=o&&holdAway(f,o);if(aw&&!f.wasAway)f.awayT=gameT;f.wasAway=aw;
   Object.assign(f.prev,i);
 }
 function take(f,list){for(let k=f.buf.length-1;k>=0;k--){if(list.includes(f.buf[k].b)){const e=f.buf[k];f.buf.splice(k,1);return e;}}return null;}
@@ -46,9 +49,10 @@ function setSt(f,st,bl){if(f.st!==st){f.st=st;f.t=0;}blendTo(f,bl===undefined?.0
 
 /* ---------------- moves ---------------- */
 function canAfford(f,m){return m.cls!=='U'||f.meter>=100;}
-function doMove(f,key){
+function doMove(f,key,ex){
   const m=f.M[key];if(!m||!canAfford(f,m))return false;
   if(m.cls==='U'){f.meter-=100;}
+  f.exOn=0;if(ex)exStart(f);
   f.st='move';f.t=0;f.mk=key;f.mv=m;f.mt=0;f.done={};f.landed=0;f.rp=[0,0];f.ry=0;f.hitCount=0;f.armorUsed=0;
   f.airAtk=m.air?1:f.airAtk;f.flip=0;
   blendTo(f,m.bl===undefined?.045:m.bl);
@@ -68,6 +72,22 @@ function pickMove(f,e,air){
   if(e.b==='L')return dn?'cL':'L1';
   return null;
 }
+/* ---------------- what meter buys ----------------
+   EX special (25): SPECIAL and HEAVY together. Hits harder, reaches further, shrugs off one hit on the way in.
+   SHADOW CANCEL (25): DASH the moment any hit lands or is blocked, and you are already moving.
+   BURST (50, once a round): ULTIMATE while being hit. Throws them off you. */
+const COST={ex:25,cancel:25,burst:50},EXW=.09;
+function exStart(f){f.meter-=COST.ex;f.exOn=1;f.ex=.55;hitstop=Math.max(hitstop,.05);const y=f.y+f.ry-105;fx('flare',{x:f.x,y,s:[150,90],c:f.ch.col,l:.26,k:2.6,push:40});ring(f.x,y,f.ch.col,130,14,.2,10);flashLight(f.x,y,f.ch.col,420,4,.3,80);SFX.ex&&SFX.ex();}
+/* the two buttons rarely land on the same frame: whichever came first, the pair still counts */
+function exUpgrade(f){const m=f.mv;if(f.exOn||f.meter<COST.ex||f.mt>EXW||m.air)return false;
+  if(m.cls==='S'&&f.mk!=='CT'&&hasBuf(f,'H')){take(f,['H']);exStart(f);return false;}
+  if(m.cls==='H'&&hasBuf(f,'S')){const e=take(f,['S']),k=pickMove(f,{b:'S',dir:fwdOf(f)||e.dir,dn:0},0);if(k&&f.M[k]&&f.M[k].cls==='S'){f.ry=0;return doMove(f,k,1);}}return false;}
+const BURSTM={cls:'S',d:.5,burst:1,k:[[0,'tuck'],[.08,'tuck','o'],[.14,'fall','s'],[.5,'fall','o']],hits:[H0_(.09,.2,{seg:'box',box:[-10,-190,10,-20,120],dmg:20,kb:760,lift:420,kd:1,hs:.6,lvl:'unb',stop:.12,fx:'palm'})],inv:[0,.42]};
+function H0_(a,b,o){return Object.assign({t:[a,b]},o);}
+function doBurst(f){take(f,['U']);f.meter-=COST.burst;f.burst=1;const x=f.x,y=f.y+f.ry-100,col=f.ch.col;f.st='move';f.t=0;f.mk='BU';f.mv=BURSTM;f.mt=0;f.done={};f.landed=0;f.rp=[0,0];f.exOn=0;f.vx=0;f.vy=f.ground?0:-200;f.stun=0;f.kd=0;f.jug=0;f.hitCount=0;f.inv=.45;blendTo(f,.04);const o=opp(f);o.combo=0;o.comboT=0;
+  hitstop=Math.max(hitstop,.12);fxText('BURST',f);later(.08,()=>{fx('dome',{x,y,s:[40,230],c:col,l:.45,k:2.4});ring(x,y,'#ffffff',20,300,.42,16);ring(x,-3,col,20,340,.5,20,1);fx('star',{x,y,s:[60,260],c:col,l:.24,k:2.4,push:30,e:1});effs.push({kind:'_bend',t:0,l:.45,x,y,s:[30,380],amt:1.6});sparks(x,y,40,col,1200,undefined,0,4,.5);dust(x,16,0,1.8);flashLight(x,y,col,680,8,.45,90);shake(16);SFX.boom&&SFX.boom(.9);});}
+function shadowCancel(f){if(f.meter<COST.cancel||!f.landed||!f.ground&&f.mv.air||f.mv.cls==='U'||f.mv.burst||f.mt<.05||!hasBuf(f,'D'))return false;const e=take(f,['D']);f.meter-=COST.cancel;f.ghosts.push({pose:copyPose(f.pose),x:f.x,y:f.y+f.ry,face:f.face,t:0,l:.5});
+  f.ry=0;f.alpha=1;f.exOn=0;f.y=0;f.ground=1;f.mv=null;startDash(f,e.dir<0?-1:1);f.inv=.12;f.sc=1;GAME.sl=.2;const y=f.y-100;fx('smoke',{x:f.x,y,s:[60,130],c:'#0a0610',c2:f.ch.col,add:0,a:[.8,0],l:.4});ring(f.x,y,f.ch.col,12,150,.3,9);flashLight(f.x,y,f.ch.col,400,3,.3);fxText('SHADOW CANCEL',f);SFX.cancel&&SFX.cancel();return true;}
 const CHAIN={L1:'L2',L2:'L3'};
 function cancelInto(f){
   const m=f.mv,k=f.mk;if(!m.can||!f.landed)return false;
@@ -151,6 +171,10 @@ function applyHit(a,d,h,pt,proj){
   const H=Object.assign({},HD[h.cls||(a.mv&&a.mv.cls)||'L'],h);
   const fromX=proj?proj.x-proj.vx*.01:a.x,push=sgn(d.x-fromX)||a.face;
   if(H.lvl!=='unb'&&canBlockNow(d)&&holdAway(d,{x:fromX})&&!(H.lvl==='low'&&!d.in.d)&&!(H.lvl==='ovh'&&d.in.d)){
+    const pf=gameT-d.awayT<.135&&d.ctrl==='human'||d.ctrl==='cpu'&&rnd()<(AIL[d.aiLvl||0].perf||0);
+    if(pf&&H.cls!=='U'&&!H.multi)return perfectGuard(a,d,H,pt,proj,push);
+    d.guard-=(H.dmg*.26+(H.cls==='H'?5:H.cls==='S'?3:1))*(H.multi?.6:1);d.guardT=1.1;
+    if(d.guard<=0&&H.cls!=='U')return guardBreak(a,d,H,pt,push);
     if(d.ch.dodge)return uiDodge(a,d,H,pt,proj,push);   // some fighters never block: they are just not there
     const chip=H.chip?Math.round(H.dmg*.12):0;d.hp=Math.max(d.hp>1?1:0,d.hp-chip);
     setSt(d,'block',.03);d.stun=H.bs;d.crouch=d.in.d?1:0;d.vx=push*H.kb*.9;
@@ -166,6 +190,7 @@ function applyHit(a,d,h,pt,proj){
   const comboOn=d.st==='hit'||d.st==='thrown'||(!d.ground&&d.st!=='move');
   a.combo=comboOn?a.combo+1:1;if(!comboOn)a.comboDmg=0;
   let dmg=H.dmg*a.ch.pow*prorate(a.combo)*(counter?1.2:1);
+  if(a.exOn&&!proj&&H.cls==='S'||proj&&proj.ex)dmg*=1.35;
   if(H.crit&&CRIT[a.ch.id])dmg*=CRIT[a.ch.id](a,d,H,pt);dmg=Math.round(dmg);
   d.hp=Math.max(0,d.hp-dmg);d.redT=.9;a.comboDmg+=dmg;a.stats.dmg+=dmg;a.stats.maxCombo=Math.max(a.stats.maxCombo,a.combo);a.comboT=1.2;
   a.meter=Math.min(100,a.meter+dmg*.09+(H.cine?0:2));d.meter=Math.min(100,d.meter+dmg*.06);
@@ -175,6 +200,7 @@ function applyHit(a,d,h,pt,proj){
   d.hurt=H.lvl==='low'?'L':pt[1]<d.y+d.ry-140?'H':'M';
   if(air){d.jug++;d.vy=-(H.lift||(d.ground?420:Math.max(280,420-d.jug*50)));d.ground=0;d.kd=1;if(d.jug>5){d.vy=Math.max(d.vy,-150);}}
   if(H.spike&&!d.ground){d.vy=900;d.kd=1;}
+  if(a.exOn&&!proj&&H.cls==='S'){d.stun+=.12;d.vx*=1.12;}
   if(H.kd)d.kd=1;
   if(counter){d.flash=.2;fxText&&fxText('COUNTER',a);}
   hitstop=Math.max(hitstop,H.stop*(counter?1.3:1));d.shk=H.stop+.06;
@@ -189,10 +215,22 @@ function applyHit(a,d,h,pt,proj){
   return 1;
 }
 
+/* a guard raised in the last eighth of a second: no chip, no push, they stagger, and a shot goes back where it came from */
+function perfectGuard(a,d,H,pt,proj,push){d.meter=Math.min(100,d.meter+12);d.guard=Math.min(100,d.guard+25);d.perfect=.22;d.inv=Math.max(d.inv,.12);d.awayT=-9;setSt(d,'block',.02);d.stun=.07;d.crouch=d.in.d?1:0;d.vx=0;
+  perfectFX(pt[0],pt[1],push,d.ch.col);fxText('PERFECT',d);hitstop=Math.max(hitstop,.16);GAME.sl=.16;camPunch(.03);SFX.perfect&&SFX.perfect();
+  if(proj){if(proj.noclash||!proj.vx){proj.spent=1;return 0;}proj.own=d;proj.vx*=-1.2;proj.vy*=-.5;proj.dir*=-1;proj.t=0;proj.life=Math.max(proj.life,1);proj.hitN=2;proj.x=d.x+push*-40;if(proj.actor){proj.life=0;}return 0;}
+  if(a.st==='move'&&a.ground){a.mv=null;a.st='hit';a.t=0;a.stun=.42;a.hurt='H';a.vx=-push*170;a.ry=0;a.hot=0;a.alpha=1;blendTo(a,.05);}return 2;}
+/* guard long enough and it shatters */
+function guardBreak(a,d,H,pt,push){d.guard=70;d.guardT=2;d.st='hit';d.t=0;d.stun=1.05;d.hurt='M';d.mv=null;d.vx=push*230;d.gb=1.05;blendTo(d,.04);hitstop=Math.max(hitstop,.2);shake(12);camPunch(.06);const x=d.x-push*20,y=d.y-110,col=d.ch.col;
+  fx('hex',{x,y,z:12,s:[70,170],c:col,l:.6,k:2.4,push:36,prog:1});for(let i=0;i<26;i++){const an=rnd(TAU);pt({x:x+Math.cos(an)*30,y:y+Math.sin(an)*40,vx:Math.cos(an)*rnd(520,160),vy:Math.sin(an)*rnd(520,160)-120,l:rnd(.9,.4),s:rnd(11,5),c:col,t:'rock',g:1100,dr:.6});}ring(x,y,'#ffffff',10,220,.4,12);flashLight(x,y,col,520,6,.35);fxText('GUARD BREAK',a);SFX.crack&&SFX.crack();SFX.boom&&SFX.boom(.5);if(a.st==='move')a.landed=1;return 1;}
+/* thrown into the edge of the arena hard enough, a body comes back off it */
+function wallBounce(f){const s=sgn(f.x);f.wb=1;f.x=s*(ARENA-2);const v=Math.abs(f.vx);f.vx=-s*Math.min(360,v*.42);f.vy=-460;f.y=Math.min(f.y,-1);f.ground=0;f.kd=1;f.stun+=.4;f.hp=Math.max(1,f.hp-18);f.redT=.9;f.shk=.16;hitstop=Math.max(hitstop,.11);const y=f.y-100,o=opp(f);
+  effs.push({kind:'_bend',t:0,l:.4,x:f.x,y,s:[30,260],amt:1.3});fx('ring',{x:f.x+s*20,y,z:0,s:[20,190],c:o.ch.col,l:.4,e:.18,face:[1,0,0],k:2.4});fx('ring',{x:f.x+s*20,y,z:0,s:[10,110],c:'#ffffff',l:.3,e:.2,face:[1,0,0],k:2.4});sparks(f.x,y,24,o.ch.col,860,s>0?PI:0,1.3,4,.45);debris(f.x+s*16,y+30,14,620,9);dust(f.x,10,-s,1.5);shake(13);camPunch(.05);fxText('WALL',o);SFX.boom&&SFX.boom(.7);}
+
 /* ---------------- projectiles ---------------- */
 function spawnProj(f,o){
   const p=Object.assign({own:f,x:f.x+(o.dx||60)*f.face,y:f.y+f.ry+(o.dy||-100),vx:(o.v||700)*f.face,vy:0,r:22,life:2,t:0,h:{dmg:60,hs:.45,bs:.28,kb:220,stop:.08,cls:'S'},kind:'orb',hitN:1},o);
-  p.dir=f.face;PROJ.push(p);return p;
+  p.dir=f.face;p.sc=1;if(f.exOn&&!p.h.cine){p.ex=1;p.sc=p.actor?1:1.35;p.vx*=1.15;p.r*=1.3;p.hitN=p.kind==='kunai'?1:2;}PROJ.push(p);return p;
 }
 function updProj(dt){
   for(let i=PROJ.length-1;i>=0;i--){const p=PROJ[i];if(!p)continue;p.t+=dt;p.life-=dt;
@@ -247,6 +285,7 @@ function ctlOK(f){return f.ctrl!=='none'&&!CINE&&GAME.fighting;}
 function updFighter(f,dt){
   const o=opp(f);f.t+=dt;
   if(f.inv>0)f.inv-=dt;if(f.flash>0)f.flash-=dt;if(f.shk>0)f.shk-=dt;if(f.redT>0)f.redT-=dt;else f.red=Math.max(f.hp,f.red-f.hpMax*.6*dt);
+  if(f.perfect>0)f.perfect-=dt;if(f.guardT>0)f.guardT-=dt;else if(f.st!=='block')f.guard=Math.min(100,f.guard+15*dt);
   if(f.comboT>0){f.comboT-=dt;if(f.comboT<=0&&o.st!=='hit'){f.combo=0;}}
   if(o.st!=='hit'&&o.st!=='thrown'&&o.ground&&f.combo&&f.comboT<.9)f.comboT=Math.min(f.comboT,.25);
   f.px=f.x;const ctl=ctlOK(f);
@@ -255,11 +294,11 @@ function updFighter(f,dt){
   case 'intro':case 'win':case 'cine':break;
   case 'idle':{
     if(!f.ground){f.st='air';break;}
-    face();f.airAtk=0;f.jug=0;f.kd=0;
+    face();f.airAtk=0;f.jug=0;f.kd=0;f.wb=0;
     let e;
     if(ctl&&(e=take(f,['U']))&&f.meter>=100&&f.M.U){doMove(f,'U');break;}
     if(ctl&&(e=take(f,['T']))){tryThrow(f);break;}
-    if(ctl&&(e=take(f,['S','H','L']))){const k=pickMove(f,{...e,dir:fwdOf(f)||e.dir,dn:f.in.d||e.dn},0);if(k&&doMove(f,k))break;}
+    if(ctl&&(e=take(f,['S','H','L']))){const k=pickMove(f,{...e,dir:fwdOf(f)||e.dir,dn:f.in.d||e.dn},0),ex=e.b!=='L'&&f.meter>=COST.ex&&hasBuf(f,e.b==='S'?'H':'S');if(ex){take(f,['S','H']);const q=pickMove(f,{b:'S',dir:fwdOf(f)||e.dir,dn:0},0);if(q&&f.M[q]&&f.M[q].cls==='S'&&doMove(f,q,1))break;}if(k&&doMove(f,k))break;}
     if(ctl&&(e=take(f,['D']))){startDash(f,e.dir<0?-1:1);break;}
     if(ctl&&f.in.u){setSt(f,'prejump',.05);f.jdir=fwdOf(f);break;}
     f.crouch=ctl&&f.in.d?1:0;
@@ -287,6 +326,7 @@ function updFighter(f,dt){
     break;}
   case 'move':updMove(f,dt);break;
   case 'hit':
+    if(ctl&&f.meter>=COST.burst&&!f.burst&&hasBuf(f,'U')){doBurst(f);break;}
     f.stun-=dt;
     if(f.ground){f.vx*=Math.pow(.004,dt);if(f.stun<=0){setSt(f,f.in.d&&ctl?'idle':'idle',.12);f.jug=0;}}
     break;
@@ -308,6 +348,7 @@ function updFighter(f,dt){
     if(f.y>=0){f.y=0;const wasV=f.vy;f.vy=0;f.ground=1;onLand(f,wasV);}
   } else f.y=0;
   f.x+=f.vx*dt;
+  if(f.st==='hit'&&!f.wb&&Math.abs(f.x)>=ARENA-1&&Math.abs(f.vx)>400&&f.vx*f.x>0&&f.hp>0)wallBounce(f);
 }
 function startDash(f,dir){setSt(f,'dash',.04);f.dashDir=dir>0?1:-1;f.vx=0;if(f.dashDir<0)f.inv=.12;dust(f.x,5,-f.face*f.dashDir,.8);SFX.dash&&SFX.dash();}
 function onLand(f,v){
@@ -327,7 +368,7 @@ function updMove(f,dt){
   if(m.vx!==undefined&&t0===0)f.vx=m.vx*f.face;
   // windows
   f.inv=m.inv&&t>=m.inv[0]&&t<m.inv[1]?Math.max(f.inv,.02):f.inv;
-  f.armor=m.armor&&t>=m.armor[0]&&t<m.armor[1]?(f.armorUsed?0:1):0;
+  f.armor=(m.armor&&t>=m.armor[0]&&t<m.armor[1]||f.exOn&&t<.24)?(f.armorUsed?0:1):0;
   f.thru=m.thru&&t>=m.thru[0]&&t<m.thru[1]?1:0;
   f.alpha=m.ghost&&t>=m.ghost[0]&&t<m.ghost[1]?0:1;
   f.hot=m.hot?(t>=m.hot[0]&&t<m.hot[1]?1:0):(m.hits&&m.hits.some(h=>t>=h.t[0]-.05&&t<h.t[1]+.04)?1:0);
@@ -341,9 +382,11 @@ function updMove(f,dt){
     if(f.done[i]&&!(h.multi&&t-f.done[i]>=h.multi))continue;
     if(o.inv>0||o.st==='down'||o.st==='ko'||o.st==='thrown')continue;
     if(h.air===false&&!o.ground)continue;
-    const hit=segsVsCaps(atkSegs(f,h),hurtCaps(o));
+    const sg=atkSegs(f,h);if(f.exOn)for(const q of sg)q[4]*=1.25;const hit=segsVsCaps(sg,hurtCaps(o));
     if(hit){f.done[i]=t;f.hitCount++;const H=Object.assign({cls:m.cls},h);applyHit(f,o,H,[hit[1],hit[2]]);if(GAME.over||CINE||f.st!=='move')return;}
   }
+  if(exUpgrade(f))return;
+  if(f.landed&&shadowCancel(f))return;
   if(cancelInto(f))return;
   if(t>=m.d){
     f.ry=0;f.alpha=1;f.hot=0;f.thru=0;
@@ -379,6 +422,7 @@ function targetPose(f,dt){
     if(f.crouch)return guard?(f.ch.dodge?uiWeave(f,dt,1):P.crouchB):breathe(f,P.crouch);
     if(guard)return f.ch.dodge?uiWeave(f,dt):P.block;
     if(Math.abs(f.vx)>20)return gaitPose(f,sgn(f.vx)*f.face,dt);
+    if(f.crouch!==1&&f.hp<f.hpMax*.25)return tiredPose(f);
     return breathe(f,P.stance);}
   case 'prejump':return P.prejump;
   case 'air':{let p=f.vy<0?mixPose(P.jump,P.fall,clamp((f.vy+400)/800,0,1)):P.fall;
@@ -399,6 +443,8 @@ function targetPose(f,dt){
   }
   return P.stance;
 }
+/* badly hurt: heavier breaths, head down, a hand to the ribs */
+function tiredPose(f){const p=breathe(f,f.P.stance),s=Math.sin(gameT*3.4+f.side);p.lean+=.1+s*.03;p.ch+=.05+s*.035;p.hd+=.14;p.y+=4+s*1.6;return p;}
 function animFighter(f,dt){
   if(f.st==='cine'||f.st==='frozen')return;
   let tp=targetPose(f,dt);
