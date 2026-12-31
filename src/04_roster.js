@@ -1,0 +1,38 @@
+/* =======================================================================
+   ROSTER — eight shadows. Each is pure black with exactly one colour.
+   Silhouette identity comes from shape: hair, headgear, cloth and weapon.
+   ======================================================================= */
+const ROSTER=[
+ {id:'ashen',name:'ASHEN',title:'The Crimson Revenant',col:'#ff2436',
+  h:1.07,w:.94,hair:'wild',coat:1,collar:1,eyes:'demon',wep:'odachi',stance:'blade',move:'stalk',stage:'dusk',
+  hp:1000,spd:1,pow:1.01,
+  bio:'Died on a burning battlefield. Something else got up.'},
+ {id:'vex',name:'VEX',title:'Blade of the Silent Moon',col:'#2ee6ff',
+  h:.95,w:.86,fem:1,hair:'ponytail',scarf:1,eyes:'slit',wep:'daggers',stance:'assassin',move:'run',stage:'bamboo',
+  hp:930,spd:1.18,pow:0.99,
+  bio:'An assassin who never misses — and never once has been seen.'},
+ {id:'goliath',name:'GOLIATH',title:'Forgeborn Juggernaut',col:'#ff7418',
+  h:1.13,w:1.38,helm:'horns',pads:1,eyes:'visor',wep:'hammer',stance:'heavy',move:'heavy',stage:'forge',
+  hp:1130,spd:0.82,pow:1.12,
+  bio:'Hammered out of slag and hatred in a forge that never cools.'},
+ {id:'sol',name:'SOL',title:'The Last Monk',col:'#ffc23a',
+  h:1,w:1.02,hair:'bald',beads:1,loose:1,sash:1,eyes:'calm',wep:'none',stance:'monk',move:'run',stage:'monastery',
+  hp:990,spd:1.08,pow:0.98,
+  bio:'His temple fell. His discipline did not.'},
+ {id:'morrow',name:'MORROW',title:'Witch of the Hollow Mire',col:'#b65cff',
+  h:.98,w:.88,fem:1,hair:'long',hat:1,robe:1,flare:1,eyes:'slit',wep:'staff',stance:'caster',move:'walk',stage:'marsh',
+  hp:960,spd:0.98,pow:1.1,
+  bio:'The marsh lights you follow at night are hers.'},
+ {id:'grim',name:'GRIM',title:'Keeper of the Last Gate',col:'#74ff4c',
+  h:1.09,w:.94,hood:1,cloak:1,robe:1,eyes:'void',wep:'scythe',stance:'reaper',move:'stalk',stage:'grave',
+  hp:1000,spd:0.94,pow:1.09,
+  bio:'Every door closes eventually. He holds the last one.'},
+ {id:'bolt',name:'BOLT',title:'Stormfist',col:'#3a9dff',
+  h:1.03,w:1.16,hair:'spiky',wraps:1,eyes:'slit',wep:'gauntlets',stance:'boxer',move:'run',stage:'storm',
+  hp:1050,spd:1.05,pow:1.1,
+  bio:'Took a lightning strike to the chest. Asked for another.'},
+ {id:'rin',name:'RIN',title:'Petal Lancer',col:'#ff4db0',
+  h:.97,w:.87,fem:1,hair:'twintails',skirt:1,eyes:'slit',wep:'spear',stance:'lancer',move:'run',stage:'blossom',
+  hp:960,spd:1.1,pow:.94,
+  bio:'Her spear is taller than she is. So is her temper.'},
+];
