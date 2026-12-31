@@ -93,10 +93,10 @@ function dust(x,n,dir,k,y){k=k||1;for(let i=0;i<n;i++)pt({x:x+rnd(14,-14),y:(y||
 function smoke(x,y,n,o){o=o||{};for(let i=0;i<n;i++){const a=rnd(TAU),s=rnd(o.spd||120,20);pt({x:x+rnd(1,-1)*(o.r||12),y:y+rnd(1,-1)*(o.r||12),z:(o.z||0)+rnd(1,-1)*(o.r||12),vx:Math.cos(a)*s+(o.vx||0),vy:Math.sin(a)*s*.7+(o.vy||0),vz:rnd(1,-1)*s*.6,l:rnd(o.l||1,(o.l||1)*.5),s:rnd(o.s||34,(o.s||34)*.55),c:o.c||'#d9d2c4',c2:o.c2||'#ffffff',t:'smoke',g:o.g===undefined?-60:o.g,dr:.12,al:o.a||.85});}}
 function debris(x,y,n,spd,sz){for(let i=0;i<n;i++){const a=-PI/2+rnd(1.25,-1.25);pt({x:x+rnd(16,-16),y,vx:Math.cos(a)*rnd(spd,spd*.3),vy:Math.sin(a)*rnd(spd,spd*.3),l:rnd(1.4,.7),s:rnd(sz||7,2.4),c:'',t:'rock',g:1900,dr:.8,vr:rnd(14,-14)});}}
 function embers(x,y,n,col,spd){for(let i=0;i<n;i++)pt({x:x+rnd(20,-20),y:y+rnd(20,-20),vx:rnd(spd,-spd),vy:-rnd(spd*1.4,spd*.3),l:rnd(1.4,.6),s:rnd(3,1.2),c:col,t:'ember',g:-120});}
-function ring(x,y,col,r0,r1,life,w,flat,z){const wd=clamp((w||6)/Math.max(r1,r0)*1.8,.05,.5);fx('ring',{x,y,z:z||0,s:[r0,r1],c:col,l:life*1.1,e:wd,face:flat?'g':undefined,push:flat?0:26,k:1.9,sy1:1});if(!flat&&r1>70)effs.push({kind:'_bend',t:0,l:life,x,y,z:z||0,s:[r0,r1*1.25],amt:.5});}
-function burstFX(x,y,dir,col,pow){const big=pow>1,s=big?1.45:1;fx('star',{x,y,s:[20*s,92*s],c:col,l:big?.2:.14,e:.5,push:40,an:rnd(TAU),k:2.6});fx('star',{x,y,s:[14*s,54*s],c:'#ffffff',l:.12,e:0,push:44,an:rnd(TAU),k:3});fx('glow',{x,y,s:[90*s,130*s],c:col,l:.2,push:30,k:1.4,a:[.9,0]});
+function ring(x,y,col,r0,r1,life,w,flat,z){const wd=clamp((w||6)/Math.max(r1,r0)*1.15,.035,.4);fx('ring',{x,y,z:z||0,s:[r0,r1],c:col,l:life*1.1,e:wd,face:flat?'g':undefined,push:flat?0:26,k:1.25,sy1:1});if(!flat&&r1>70)effs.push({kind:'_bend',t:0,l:life,x,y,z:z||0,s:[r0,r1*1.25],amt:.5});}
+function burstFX(x,y,dir,col,pow){const big=pow>1,s=big?1.45:1;fx('star',{x,y,s:[18*s,84*s],c:col,l:big?.17:.13,e:.5,push:40,an:rnd(TAU),k:1.9});fx('star',{x,y,s:[10*s,36*s],c:'#ffffff',l:.1,e:0,push:44,an:rnd(TAU),k:2.2});fx('glow',{x,y,s:[70*s,110*s],c:col,l:.18,push:30,k:.7,a:[.8,0]});
   for(let i=0;i<(big?9:5);i++){const an=(dir>0?0:PI)+rnd(1.2,-1.2),L=rnd(big?190:120,50),z=rnd(60,-60);fx('spark',{x:x+Math.cos(an)*14,y:y+Math.sin(an)*14,z:0,d0:[Math.cos(an)*L,Math.sin(an)*L,z],sy:rnd(4.5,2)*s,c:i%2?col:'#ffffff',l:rnd(.2,.1),e:.85,k:2.4,push:30});}
-  flashLight(x,y,col,big?430:300,big?5:3,big?.24:.16,60);}
+  flashLight(x,y,col,big?400:280,big?3:2,big?.22:.15,60);}
 function slashLine(x,y,an,len,col,life,w){fx('spark',{x,y,cx:1,d0:[Math.cos(an)*len*2.1,Math.sin(an)*len*2.1,rnd(50,-50)],sy:(w||5)*1.7,c:col,l:life||.2,e:1,k:3,push:36,mid:1});}
 /* a cut: a crescent laid along the swing */
 function cutArc(x,y,o){fx('arc',Object.assign({x,y,z:0,s:120,e:2.6,l:.26,k:2.4,c:'#ffffff',a:1},o));}
@@ -114,7 +114,7 @@ function hitFX(x,y,dir,col,pow,kind){
   burstFX(x,y,dir,col,pow);sparks(x,y,big?26:13,col,big?1000:680,dir>0?0:PI,1.15,big?4:3,.42);
   if(kind==='slash'){const an=(dir>0?-.75:-PI+.75)+rnd(.4,-.4);slashLine(x,y,an,big?190:130,col,.2,big?9:6);if(big)slashLine(x,y,an+rnd(1,.6),110,'#ffffff',.14,5);}
   else if(kind==='pierce'){slashLine(x,y,dir>0?0:PI,big?210:150,col,.18,6);ring(x,y,col,6,54,.2,5);}
-  else if(kind==='blunt'||kind==='palm'){ring(x,y,col,10,big?150:92,.26,big?14:8);if(kind==='palm')ring(x,y,'#ffffff',6,big?100:60,.2,6);smoke(x,y,big?5:2,{c:'#8a8490',c2:'#d8d4dc',s:big?26:16,l:.4,spd:240,a:.4,vx:dir*120});}
+  else if(kind==='blunt'||kind==='palm'){if(big)ring(x,y,col,10,150,.26,13);else if(kind==='palm')ring(x,y,col,8,70,.18,6);smoke(x,y,big?5:2,{c:'#8a8490',c2:'#d8d4dc',s:big?26:16,l:.4,spd:240,a:.4,vx:dir*120});}
   else if(kind==='hex'){fx('sigil',{x,y,s:[20,86],c:col,l:.4,push:30,t0:1,k:1.8});for(let i=0;i<12;i++)pt({x,y,vx:rnd(380,-380),vy:rnd(380,-380),l:rnd(.8,.3),s:rnd(5,2),c:col,t:'orb',g:-120});}
   else if(kind==='volt'){for(let i=0;i<4;i++){const a=(dir>0?0:PI)+rnd(1.4,-1.4);bolt(x,y,x+Math.cos(a)*rnd(170,80),y+Math.sin(a)*rnd(150,70),col,.8,0,rnd(80,-80));}fx('elec',{x,y,s:[30,80],c:col,l:.22,push:34,k:2.4});}
   if(big){bend(0,0,0,0);effs.push({kind:'_bend',t:0,l:.26,x,y,s:[20,210],amt:.8});dust(x,3,dir,.8,Math.min(0,y+40));}}

@@ -9,7 +9,7 @@ const AIL=[
  {name:'MASTER',react:.19,block:.75,aa:.6,punish:.75,combo:.85,aggr:1.6,throwP:.12,ult:.9,tech:.45,perf:.1,ex:.35,sc:.2,burst:.8},
  {name:'SHADOW',react:.12,block:.9,aa:.82,punish:.92,combo:.96,aggr:1.9,throwP:.16,ult:1,tech:.7,perf:.18,ex:.5,sc:.32,burst:1.2},
 ];
-const PREF={ashen:190,vex:120,goliath:150,sol:110,morrow:360,grim:230,bolt:100,rin:240};
+const PREF={ashen:190,vex:120,goliath:150,sol:110,morrow:360,grim:230,bolt:100,rin:240,gojo:250,goku:120,yuji:95,naruto:150};
 const ZONER={morrow:1,ashen:.4,sol:.5,rin:.35,goliath:.25,bolt:.3,vex:.3,grim:.15};
 const NO_S={grim:1};
 const _reach={};

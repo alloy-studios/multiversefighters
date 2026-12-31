@@ -221,7 +221,7 @@ function perfectGuard(a,d,H,pt,proj,push){d.meter=Math.min(100,d.meter+12);d.gua
   if(proj){if(proj.noclash||!proj.vx){proj.spent=1;return 0;}proj.own=d;proj.vx*=-1.2;proj.vy*=-.5;proj.dir*=-1;proj.t=0;proj.life=Math.max(proj.life,1);proj.hitN=2;proj.x=d.x+push*-40;if(proj.actor){proj.life=0;}return 0;}
   if(a.st==='move'&&a.ground){a.mv=null;a.st='hit';a.t=0;a.stun=.42;a.hurt='H';a.vx=-push*170;a.ry=0;a.hot=0;a.alpha=1;blendTo(a,.05);}return 2;}
 /* guard long enough and it shatters */
-function guardBreak(a,d,H,pt,push){d.guard=70;d.guardT=2;d.st='hit';d.t=0;d.stun=1.05;d.hurt='M';d.mv=null;d.vx=push*230;d.gb=1.05;blendTo(d,.04);hitstop=Math.max(hitstop,.2);shake(12);camPunch(.06);const x=d.x-push*20,y=d.y-110,col=d.ch.col;
+function guardBreak(a,d,H,at,push){d.guard=70;d.guardT=2;d.st='hit';d.t=0;d.stun=1.05;d.hurt='M';d.mv=null;d.vx=push*230;d.gb=1.05;blendTo(d,.04);hitstop=Math.max(hitstop,.2);shake(12);camPunch(.06);const x=d.x-push*20,y=d.y-110,col=d.ch.col;
   fx('hex',{x,y,z:12,s:[70,170],c:col,l:.6,k:2.4,push:36,prog:1});for(let i=0;i<26;i++){const an=rnd(TAU);pt({x:x+Math.cos(an)*30,y:y+Math.sin(an)*40,vx:Math.cos(an)*rnd(520,160),vy:Math.sin(an)*rnd(520,160)-120,l:rnd(.9,.4),s:rnd(11,5),c:col,t:'rock',g:1100,dr:.6});}ring(x,y,'#ffffff',10,220,.4,12);flashLight(x,y,col,520,6,.35);fxText('GUARD BREAK',a);SFX.crack&&SFX.crack();SFX.boom&&SFX.boom(.5);if(a.st==='move')a.landed=1;return 1;}
 /* thrown into the edge of the arena hard enough, a body comes back off it */
 function wallBounce(f){const s=sgn(f.x);f.wb=1;f.x=s*(ARENA-2);const v=Math.abs(f.vx);f.vx=-s*Math.min(360,v*.42);f.vy=-460;f.y=Math.min(f.y,-1);f.ground=0;f.kd=1;f.stun+=.4;f.hp=Math.max(1,f.hp-18);f.redT=.9;f.shk=.16;hitstop=Math.max(hitstop,.11);const y=f.y-100,o=opp(f);
@@ -253,7 +253,7 @@ function tryThrow(f){
   if(dx<80*(f.ch.w+o.ch.w)/2+10&&o.ground&&(o.st==='idle'||o.st==='land'||o.st==='move'&&!o.mv.air||o.st==='dash')&&o.inv<=0&&o.st!=='hit'&&o.st!=='block'&&!(o.st==='move'&&o.mv.cls==='U')){
     setSt(f,'throw',.05);f.thrT=0;f.thrHit=0;f.thrDir=fwdOf(f)<0?-1:1;
     setSt(o,'thrown',.03);o.thrT=0;o.mv=null;o.vx=0;o.face=-f.face;o.tech=0;
-    SFX.grab&&SFX.grab();return true;
+    o.thrX=undefined;SFX.grab&&SFX.grab();return true;
   }
   f.st='move';f.t=0;f.mk='Tw';f.mv=THROW_WHIFF;f.mt=0;f.done={};f.landed=0;f.rp=[0,0];f.ry=0;blendTo(f,.04);return false;
 }
@@ -263,21 +263,27 @@ function updThrow(f,dt){
   // tech window
   if(t<.2&&hasBuf(o,'T')){take(o,['T']);f.st='idle';o.st='idle';f.vx=-dir*380;o.vx=dir*380;blendTo(f,.05);blendTo(o,.05);
     burstFX((f.x+o.x)/2,f.y-110,1,'#ffffff',1);SFX.block&&SFX.block();fxText&&fxText('BREAK',o);return;}
-  o.x=f.x+dir*lerp(60,46,seg01(t,0,.15))*((f.ch.w+o.ch.w)/2);
+  {const wd=(f.ch.w+o.ch.w)/2,sc=(f.ch.h+1)/2,hold=lerp(lerp(o.thrX===undefined?(o.thrX=Math.abs(o.x-f.x)):o.thrX,(74+10*wd)*sc,E.o(seg01(t,0,.12))),(62+8*wd)*sc,E.io(seg01(t,.2,.42))),u=E.io(seg01(t,.58,.72));
+    if(f.thrDir<0){o.x=f.x+dir*lerp(hold,-46,u);o.ry=-Math.sin(seg01(t,.58,.8)*PI)*135;}else o.x=f.x+dir*(hold+26*u);
+    // near the edge of the arena it is the one throwing who gives ground
+    if(Math.abs(o.x)>ARENA-2&&f.thrDir>0){f.x-=o.x-sgn(o.x)*(ARENA-2);o.x=sgn(o.x)*(ARENA-2);}}
   if(t>.45&&!f.thrHit){f.thrHit=1;const pt=[o.x,o.y-110];o.hp=Math.max(0,o.hp-Math.round(45*f.ch.pow));o.redT=.9;hitstop=.1;o.shk=.15;
     hitFX(pt[0],pt[1],dir,f.ch.col,1,'blunt');shake(6);SFX.hit&&SFX.hit(.8);f.meter=Math.min(100,f.meter+8);}
   if(t>=.72){const back=f.thrDir<0;
     o.st='hit';o.t=0;o.stun=.6;o.kd=1;o.ground=0;o.vy=-560;o.vx=(back?-1:1)*dir*420;o.hurt='H';blendTo(o,.04);
-    if(back){o.x=f.x-dir*20;}
+    o.y=Math.min(0,o.ry||0);o.ry=0;o.thrX=undefined;
     const dmg=Math.round(55*f.ch.pow);o.hp=Math.max(0,o.hp-dmg);o.redT=.9;f.stats.dmg+=dmg+45;
     hitFX(o.x,o.y-110,back?-dir:dir,f.ch.col,2,'blunt');shake(10);SFX.hit&&SFX.hit(1);
     setSt(f,'land',.08);f.landT=.18;f.thrHit=0;if(o.hp<=0)onKO(f,o,{});}
 }
-function throwPose(f){const t=f.thrT;
-  const G=f.P.grab,K1=Q(f.ch.stance,{fx:[30,-24],y:10,lean:.2,aF:[1.9,.3,0],aB:[.9,1.2,0],kF:[1.5,-1.6,0],gF:1});
-  const T2=Q(f.ch.stance,{fx:[34,-40],y:22,lean:-.35,ch:-.2,aF:[2.9,.3,0],aB:[2.7,.5,0],gF:1,gB:1});
-  if(t<.15)return mixPose(f.P.stance,G,E.o(t/.15));if(t<.4)return G;if(t<.52)return mixPose(G,K1,E.s((t-.4)/.12));if(t<.6)return K1;return mixPose(K1,T2,E.o((t-.6)/.12));}
-function thrownPose(o){const t=o.thrT,H=o.P.hurtM;if(t<.45)return mixPose(o.P.stance,H,E.o(Math.min(1,t/.1)));return mixPose(H,o.P.hurtH,E.o(Math.min(1,(t-.45)/.1)));}
+/* held at arm's length by the collar, a knee, then forward or over the shoulder: at no point do two bodies share a spot */
+function throwPose(f){const t=f.thrT,st=f.ch.stance,back=f.thrDir<0;
+  const G=Object.assign(Q(st,{fx:[30,-26],y:12,lean:.26,ch:.05,aF:[-.55,1.15,0],aB:[1.62,.05,0],gB:0}),{tw:.5}),H=Object.assign(Q(st,{fx:[24,-26],y:7,lean:.02,ch:-.04,aF:[-.7,1.3,0],aB:[1.72,.35,0],gB:0}),{tw:.4});
+  const K1=Object.assign(Q(st,{fx:[30,-22],y:3,lean:-.12,ch:-.08,aF:[-.9,.9,0],aB:[1.7,.45,0],kF:[1.95,-1.75,0],gB:0}),{tw:-.15});
+  const T2=back?Object.assign(Q(st,{fx:[26,-34],y:20,lean:-.42,ch:-.2,hd:-.15,aF:[2.6,.5,0],aB:[3.0,.15,0],gB:0}),{tw:.6}):Object.assign(Q(st,{fx:[44,-34],y:22,lean:.5,ch:.12,aF:[1.35,.5,0],aB:[1.7,.03,0],gB:1}),{tw:.8});
+  if(t<.12)return mixPose(f.P.stance,G,E.o(t/.12));if(t<.3)return mixPose(G,H,E.io((t-.12)/.18));if(t<.38)return H;if(t<.46)return mixPose(H,K1,E.s((t-.38)/.08));if(t<.56)return K1;return mixPose(K1,T2,E.o((t-.56)/.16));}
+function thrownPose(o){const t=o.thrT,held=SP({fx:[3,-11],y:-3,lean:-.2,ch:-.12,hd:-.12,aF:[1.05,1.5,0],aB:[.95,1.6,0]}),gut=SP({fx:[-8,-26],y:4,lean:.2,ch:.32,hd:.42,aF:[.55,.9,0],aB:[.4,1.1,0]});
+  if(t<.45)return mixPose(o.P.stance,held,E.o(Math.min(1,t/.12)));if(t<.58)return mixPose(held,gut,E.o(Math.min(1,(t-.45)/.04)));return mixPose(gut,opp(o).thrDir<0?o.P.tumble:o.P.hurtH,E.io(Math.min(1,(t-.58)/.13)));}
 
 /* ---------------- per-fighter update ---------------- */
 const WALKF=210,WALKB=165,JV=1060,JX=250;
@@ -285,7 +291,7 @@ function ctlOK(f){return f.ctrl!=='none'&&!CINE&&GAME.fighting;}
 function updFighter(f,dt){
   const o=opp(f);f.t+=dt;
   if(f.inv>0)f.inv-=dt;if(f.flash>0)f.flash-=dt;if(f.shk>0)f.shk-=dt;if(f.redT>0)f.redT-=dt;else f.red=Math.max(f.hp,f.red-f.hpMax*.6*dt);
-  if(f.perfect>0)f.perfect-=dt;if(f.guardT>0)f.guardT-=dt;else if(f.st!=='block')f.guard=Math.min(100,f.guard+15*dt);
+  if(f.perfect>0)f.perfect-=dt;if(f.gb>0)f.gb-=dt;if(f.guardT>0)f.guardT-=dt;else if(f.st!=='block')f.guard=Math.min(100,f.guard+15*dt);
   if(f.comboT>0){f.comboT-=dt;if(f.comboT<=0&&o.st!=='hit'){f.combo=0;}}
   if(o.st!=='hit'&&o.st!=='thrown'&&o.ground&&f.combo&&f.comboT<.9)f.comboT=Math.min(f.comboT,.25);
   f.px=f.x;const ctl=ctlOK(f);
@@ -431,7 +437,7 @@ function targetPose(f,dt){
   case 'land':return P.land;
   case 'dash':return dashPose(f,clamp(f.t/(f.dashDir>0?.3:.32),0,1));
   case 'move':return clipPose(f.mv,Math.min(f.mt,f.mv.d),f);
-  case 'hit':if(!f.ground)return mixPose(P.tumble,P.fall,clamp((f.vy+150)/300,0,1)*.3);return f.hurt==='H'?P.hurtH:f.hurt==='L'?P.hurtL:P.hurtM;
+  case 'hit':if(!f.ground)return mixPose(P.tumble,P.fall,clamp((f.vy+150)/300,0,1)*.3);return hurtPose(f);
   case 'block':return f.ch.dodge?uiPose(f,dt):f.crouch?P.crouchB:P.block;
   case 'down':case 'ko':return P.down;
   case 'getup':{const u=f.t/.42;return u<.5?mixPose(P.down,P.recover,E.io(u/.5)):mixPose(P.recover,P.stance,E.o((u-.5)/.5));}
@@ -443,6 +449,11 @@ function targetPose(f,dt){
   }
   return P.stance;
 }
+/* a hit snaps the body one way, the next one the other; then it fights its way back upright before the stun runs out */
+function hurtPose(f){const P=f.P,p=copyPose(f.hurt==='H'?P.hurtH:f.hurt==='L'?P.hurtL:P.hurtM),sd=(opp(f).combo||0)%2?1:-1,snap=Math.exp(-f.t*11);
+  p.tw=(p.tw||0)+sd*(f.hurt==='H'?.55:.35)*(.55+.45*snap);p.rl=(p.rl||0)+sd*.12*snap;p.hd+=(f.hurt==='H'?-.22:.2)*snap;p.lean+=(f.hurt==='H'?-.12:.08)*snap;p.y+=5*snap;
+  if(f.gb>0){p.hd+=Math.sin(gameT*7)*.16;p.lean+=Math.sin(gameT*3.6)*.06;p.rl+=Math.sin(gameT*5)*.05;return p;}
+  const back=seg01(.17-Math.max(0,f.stun),0,.17);return back>0?mixPose(p,P.stance,E.io(back)*.6):p;}
 /* badly hurt: heavier breaths, head down, a hand to the ribs */
 function tiredPose(f){const p=breathe(f,f.P.stance),s=Math.sin(gameT*3.4+f.side);p.lean+=.1+s*.03;p.ch+=.05+s*.035;p.hd+=.14;p.y+=4+s*1.6;return p;}
 function animFighter(f,dt){
@@ -458,11 +469,15 @@ function animFighter(f,dt){
 function resolvePush(dt){
   const a=FTR[0],b=FTR[1];
   const vOver=a.y+a.ry>b.y+b.ry-150&&b.y+b.ry>a.y+a.ry-150;
-  const minD=26*a.ch.w+26*b.ch.w;
+  const minD=36*a.ch.w+36*b.ch.w+(a.st==='hit'||b.st==='hit'?14:0);
   if(vOver&&!a.thru&&!b.thru&&a.st!=='thrown'&&b.st!=='thrown'&&a.st!=='throw'&&b.st!=='throw'&&a.st!=='down'&&b.st!=='down'&&a.st!=='ko'&&b.st!=='ko'){
     let dx=b.x-a.x;if(Math.abs(dx)<.01)dx=a.face>0?.01:-.01;
     if(Math.abs(dx)<minD){const ov=(minD-Math.abs(dx))/2,s=sgn(dx);a.x-=ov*s;b.x+=ov*s;}
   }
+  // up close, whoever swings last stands a little nearer the camera, so arms and heads pass beside each other and never through
+  {if(a.st==='move'&&a.mt<.05||a.st==='throw')FC.lead=a;else if(b.st==='move'&&b.mt<.05||b.st==='throw')FC.lead=b;
+    const n=clamp((170-Math.abs(b.x-a.x))/80,0,1)*(vOver?1:.5),k=1-Math.pow(.0004,dt);
+    for(const f of FTR){const L=FC.lead===a||FC.lead===b?FC.lead:a;f.z=lerp(f.z||0,(f===L?17:-17)*n,k);}}
   for(const f of FTR){if(f.x<-ARENA){f.x=-ARENA;if(f.vx<0)f.vx=0;}if(f.x>ARENA){f.x=ARENA;if(f.vx>0)f.vx=0;}}
   // wall pushes the other one if pinned
   if(Math.abs(b.x-a.x)<minD-1){const s=sgn(b.x-a.x)||1;if(Math.abs(a.x)>=ARENA-.5)b.x=a.x+s*minD;else if(Math.abs(b.x)>=ARENA-.5)a.x=b.x-s*minD;}
