@@ -62,7 +62,7 @@ float fbm2(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn2(p);p=p*2.03+17.
 float fbm3(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn3(p);p=p*2.03+17.1;a*=.5;}return s;}
 `;
 const GLSL_LIT=`uniform sampler2DShadow uShM;
-float shadowAt(vec3 w,vec3 n){vec4 s=uSh*vec4(w+n*1.6,1.);vec3 q=s.xyz*.5+.5;if(q.x<.002||q.x>.998||q.y<.002||q.y>.998||q.z>.999)return 1.;
+float shadowAt(vec3 w,vec3 n){vec4 s=uSh*vec4(w+n*2.6,1.);vec3 q=s.xyz*.5+.5;if(q.x<.002||q.x>.998||q.y<.002||q.y>.998||q.z>.999)return 1.;
   float t=uMisc.z,r=0.;q.z-=.0012;r+=texture(uShM,vec3(q.xy+vec2(-.7,-.35)*t,q.z));r+=texture(uShM,vec3(q.xy+vec2(.35,-.7)*t,q.z));r+=texture(uShM,vec3(q.xy+vec2(.7,.35)*t,q.z));r+=texture(uShM,vec3(q.xy+vec2(-.35,.7)*t,q.z));
   vec2 e=smoothstep(vec2(.0),vec2(.06),q.xy)*smoothstep(vec2(.0),vec2(.06),1.-q.xy);return mix(1.,mix(1.,r*.25,uKeyD.w),e.x*e.y);}
 vec3 fogged(vec3 c,vec3 w){vec3 d=w-uCam.xyz;float L=length(d);d/=L;float h=exp(-max(w.y,0.)*uFogP.x);float f=1.-exp(-max(L-uFogP.y,0.)*uFogC.w*(.35+h));f=min(f,uFogP.z);

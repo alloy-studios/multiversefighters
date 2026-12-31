@@ -61,6 +61,8 @@ function purpleCut(A,D){const PU=GOJO_PURPLE,B=GOJO_BLUE,R=GOJO_RED,P=GJ(),col=A
   // and that is that
   {d:.95,enter(){CU.at(A,-160,0,1);A.pose=P.pull;D.hide=1;POST.letter=1;},upd(u,t){CU.keys(A,t,[[0,P.pull],[.28,P.touch,'io'],[.4,P.touch],[.75,'win','io'],[.95,'win']]);A.veil=1-E.io(seg01(t,.1,.34));A.look=[.8,0];const h=CU.head(A);CU.glide([[h[0]+4,h[1]+12,0],150,.8,.0,.52,0],[[h[0]+4,h[1]+22,0],210,.62,.02,.52,0],E.io(u));},ev:[[.12,()=>SFX.ui()]],exit(){A.veil=0;D.hide=0;}},
  ]};}
+/* nobody home: standing, arms hanging, head tipped back */
+function limp(f){return Object.assign(copyPose(f.P.stance),{lean:-.04,ch:-.03,hd:-.12,y:4,fx:[14,-14],aF:[.06,.18,0],aB:[.02,.2,0],gF:1,gB:1});}
 function domainCut(A,D){const P=GJ(),col=A.ch.col,V0={k:'void',floor:1,r:.34,dir:[0,.34,-1]};
  return{pre:'DOMAIN EXPANSION',title:'INFINITE VOID',dmg:360,hits:1,impCol:col,shots:[
   {d:1.25,enter(){CU.at(A,-150,0,1);CU.at(D,150,0,-1);A.pose=P.sign;A.veil=0;POST.letter=1;D.hide=1;A.hot=.6;},
@@ -72,23 +74,23 @@ function domainCut(A,D){const P=GJ(),col=A.ch.col,V0={k:'void',floor:1,r:.34,dir
    upd(u,t,S){A.veil=1;A.pose=breathe(A,P.sign2);D.pose=t>.4?D.P.block:breathe(D,D.P.stance);const k=E.i2(seg01(t,.05,.7));if(t<.72)night(k,'#000003');S.k=k;CU.glide([[-60,-120,0],420,.2,.0,.66,0],[[0,-140,0],640,-.1,.02,.7,0],E.io(u));if(t>.72&&!S.w){S.w=1;POST.flash=.35;POST.flashC='#bfe0ff';SFX.choir&&SFX.choir([110,164.8,220,277.2],5,.05);}},
    fx(S,t){const c=CU.chest(A);if(t<.76){const r=60+S.k*1300;card('dome',{x:c[0],y:c[1],z:0,s:r,c:'#7fc0ff',k:1.2,a:.7*(1-S.k*.6)});card('ring',{x:c[0],y:-2,z:0,s:r,face:'g',c:'#bfe6ff',k:2,a:.9,e:.03,t:.3});}},ev:[[.05,()=>SFX.rise(1.1)]]},
   // two small figures on black glass, under a ring as wide as the sky
-  {d:1.35,bg:V0,enter(){CU.at(A,-150,0,1);CU.at(D,150,0,-1);A.pose=copyPose(A.P.stance);D.pose=D.P.hurtM;},
-   upd(u){A.veil=1;A.pose=breathe(A,A.P.stance);D.pose=breathe(D,D.P.hurtM);CU.eye([lerp(60,-40,u),lerp(-26,-40,u),lerp(620,780,E.io(u))],[0,lerp(-150,-210,u),0],.72,0);},
+  {d:1.35,bg:V0,enter(){CU.at(A,-150,0,1);CU.at(D,150,0,-1);A.pose=copyPose(A.P.stance);D.pose=limp(D);},
+   upd(u){A.veil=1;A.pose=breathe(A,A.P.stance);D.pose=breathe(D,limp(D));CU.eye([lerp(60,-40,u),lerp(-26,-40,u),lerp(620,780,E.io(u))],[0,lerp(-150,-210,u),0],.72,0);},
    fx(S,t){const h=CU.head(D);for(let i=0;i<26;i++){const an=hash(i*3.1)*TAU,el=hash(i*1.7)*2-1,q=(t*1.3+hash(i*7))%1,L=lerp(700,30,q),d=[Math.cos(an)*Math.sqrt(1-el*el),el*.7,Math.sin(an)*Math.sqrt(1-el*el)];card('spark',{x:h[0]+d[0]*L,y:h[1]+d[1]*L,z:d[2]*L,d:vmul(d,40+L*.08),sy:1.6,c:i%3?'#cfe8ff':'#8fd0ff',k:2,a:q,e:.5});}}},
   // everything there is, all at once, into one head
   {d:1.5,bg:Object.assign({},V0,{dir:[-.5,.2,-1],r:.6,warp:1}),
-   enter(){D.pose=D.P.hurtH;},upd(u,t){D.pose=Object.assign(copyPose(D.P.hurtM),{hd:D.P.hurtM.hd-.35+Math.sin(gameT*31)*.012});D.look=[.75,.12];D.faceSet='shout';const h=CU.head(D);const f=[h[0]-6,h[1]+2,0];CU.glide([[h[0],h[1]+10,0],150,-.7,-.05,.52,-.1],[[f[0],f[1],0],54,-.78,.0,.42,.02],E.io(seg01(u,0,.85)));POST.radial=.05+.08*u;POST.ca=.004*u;},
-   fx(S,t,u){const h=CU.head(D);for(let i=0;i<70;i++){const an=hash(i*2.3)*TAU,el=hash(i*4.1)*2-1,q=(t*(1.4+hash(i)*1.1)+hash(i*5.5))%1,L=lerp(330,14,q),d=[Math.cos(an)*Math.sqrt(1-el*el),el,Math.sin(an)*Math.sqrt(1-el*el)];card('spark',{x:h[0]+d[0]*L,y:h[1]+d[1]*L,z:d[2]*L,d:vmul(d,26+L*.16),sy:1.1+q,c:i%4?'#dff0ff':'#8fb4ff',k:2.2,a:Math.min(1,q*2)*.9,e:.6});}glowLight(h[0]-20,h[1],'#bfe0ff',220,2.5+Math.sin(t*30),50);},
+   enter(){D.pose=limp(D);},upd(u,t){D.pose=limp(D);D.pose.hd+=Math.sin(gameT*31)*.012;D.look=[.8,0];D.faceSet='open';const h=CU.head(D);CU.glide([[h[0]-3,h[1]+12,0],170,-.75,-.04,.52,-.1],[[h[0]-6,h[1]+3,0],62,-.8,.0,.46,.02],E.io(seg01(u,0,.85)));POST.radial=.05+.08*u;POST.ca=.004*u;},
+   fx(S,t,u){const h=CU.head(D);for(let i=0;i<70;i++){const an=hash(i*2.3)*TAU,el=hash(i*4.1)*2-1,q=(t*(1.4+hash(i)*1.1)+hash(i*5.5))%1,L=lerp(330,14,q),d=[Math.cos(an)*Math.sqrt(1-el*el),el,Math.sin(an)*Math.sqrt(1-el*el)];card('spark',{x:h[0]+d[0]*L,y:h[1]+d[1]*L,z:d[2]*L,d:vmul(d,26+L*.16),sy:1.1+q,c:i%4?'#dff0ff':'#8fb4ff',k:2.2,a:Math.min(1,q*2)*.9,e:.6});}glowLight(h[0]-20,h[1],'#7fb4ff',220,.8+.4*Math.sin(t*30),50);},
    ev:[[.1,()=>SFX.heart()],[.5,()=>SFX.heart()],[.9,()=>SFX.heart()],[1.25,()=>SFX.heart()]]},
   // he walks up to them. No hurry.
   {d:1.05,bg:V0,enter(){CU.at(A,-250,0,1);CU.at(D,120,0,-1);D.pose=D.P.hurtM;},
-   upd(u,t,S,dt){A.veil=1;A.vx=170;A.x+=170*dt;A.pose=gaitPose(A,1,dt);A.look=[.4,0];D.pose=breathe(D,D.P.hurtM);D.faceSet='pain';CU.eye([lerp(210,190,u),-64,lerp(150,120,u)],[lerp(-150,-40,u),-112,0],.62,-.04);}},
+   upd(u,t,S,dt){A.veil=1;A.vx=170;A.x+=170*dt;A.pose=gaitPose(A,1,dt);A.look=[.4,0];D.pose=breathe(D,limp(D));D.faceSet='open';CU.eye([lerp(210,190,u),-64,lerp(150,120,u)],[lerp(-150,-40,u),-112,0],.62,-.04);}},
   // two fingers to the forehead
   {d:1.25,bg:V0,speed:[[0,1],[.3,.3,'o'],[.5,.3],[.62,1,'i'],[1.25,1]],impCol:col,
-   enter(S){CU.at(D,120,0,-1);CU.at(A,120-88,0,1);D.pose=D.P.hurtM;S.imp=-9;S.go=0;A.pose=P.brow0;},
-   upd(u,t,S,dt){A.veil=1;A.look=[.5,0];CU.keys(A,t,[[0,P.brow0],[.26,P.brow,'io'],[.33,P.brow2,'s'],[.6,P.brow2],[1.25,'stance','io']]);
+   enter(S){CU.at(D,120,0,-1);CU.at(A,120-88,0,1);D.pose=limp(D);S.imp=-9;S.go=0;A.pose=P.brow0;const h=CU.head(D);S.o=reachTo(A,P.brow,h[0]-15,h[1]+1);S.o2=reachTo(A,P.brow2,h[0]-11,h[1]+1);},
+   upd(u,t,S,dt){A.veil=1;A.look=[.5,0];CU.keys(A,t,[[0,P.brow0],[.26,P.brow,'io'],[.33,P.brow2,'s'],[.6,P.brow2],[1.25,'stance','io']]);{const k=seg01(t,.27,.33);A.x=lerp(S.o[0],S.o2[0],k);}
      if(t>.33&&!S.go){S.go=1;S.imp=t;launch(D,1250,-460,-160);SFX.impact();shake(26);const c=CU.head(D);ring(c[0],c[1],'#dff2ff',10,320,.55,10);ring(c[0],c[1],col,10,190,.4,5);fx('star',{x:c[0],y:c[1],s:[30,170],c:'#bfe6ff',l:.3,k:2.4,push:20});sparks(c[0],c[1],40,'#bfe6ff',1200,0,.7,3,.5);}
-     if(S.go){D.vx*=Math.pow(.5,dt);flying(D,dt,1200);}CU.glide([[76,-134,0],190,.25,-.02,.6,.04],[[170,-120,0],520,-.15,.04,.64,0],E.io(seg01(t,.34,1)));},
+     if(S.go){D.vx*=Math.pow(.5,dt);flying(D,dt,1200);}CU.glide([[74,-136,0],230,.25,-.02,.6,.04],[[170,-120,0],520,-.15,.04,.64,0],E.io(seg01(t,.34,1)));},
    impDyn:(S,t)=>{const k=t-S.imp;return k<0?null:k<.014?'w':k<.028?'ai':k<.04?'b':null;}},
   // the void cracks like glass and falls away, and the stage was there all along
   {d:1.7,bg:(S,t)=>t<.4?V0:null,
@@ -186,9 +188,9 @@ CUTS.yuji=(A,D)=>{const col=A.ch.col,B=o=>Q('brawl',o),Ar=o=>Q('air',o);
   // the second one comes from above
   {d:1.45,speed:[[0,1],[.36,.5,'o'],[.46,.18],[.6,.18],[.72,1,'i'],[1.45,1]],impCol:col,
    enter(S){CU.at(D,300,-310,-1);D.pose=D.P.tumble;CU.at(A,190,-120,1);S.imp=-9;S.hit=0;S.h=null;S.gnd=0;A.vy=0;A.hot=1;},
-   upd(u,t,S,dt){night(.74*(1-seg01(t,1.1,1.45)),'#0c0004');if(!S.hit){const k=E.o(clamp(t/.48,0,1));A.x=lerp(190,254,k);A.y=lerp(-120,-420,k);if(t<.3)A.ghostT=.03;D.y=-310-Math.sin(t*4)*10;D.pose=D.P.tumble;}CU.keys(A,t,[[0,tuck],[.3,cock,'io'],[.38,cock],[.5,down,'i2'],[.85,downF,'o'],[1.45,landP,'io']]);
+   upd(u,t,S,dt){night(.74*(1-seg01(t,1.1,1.45)),'#0c0004');if(!S.hit){D.y=-310-Math.sin(t*4)*10;D.pose=D.P.down;const c=CU.chest(D),o=reachTo(A,down,c[0]-6,c[1]-13),k=E.o(clamp(t/.3,0,1)),q=E.i2(clamp((t-.4)/.1,0,1));A.x=lerp(lerp(170,o[0]-16,k),o[0],q);A.y=lerp(lerp(-120,o[1]-34,k),o[1],q);if(t<.3)A.ghostT=.03;}CU.keys(A,t,[[0,tuck],[.3,cock,'io'],[.38,cock],[.5,down,'i2'],[.85,downF,'o'],[1.45,landP,'io']]);
      if(t>=.5&&!S.hit){S.hit=1;S.imp=t;const h=CU.hand3(A,'F',8);flash(S,h,71);D.vy=1900;D.vx=50;}if(S.hit&&!S.gnd){D.y+=D.vy*dt;D.x+=D.vx*dt;if(D.y>=0){D.y=0;S.gnd=1;D.pose=D.P.down;quakeFX(D.x,col,1.7);SFX.boom(1.2);shake(24);debris(D.x,-4,26,1000,9);}}if(S.hit){A.vy+=1500*dt;A.y=Math.min(-60,A.y+A.vy*dt);}
-     if(!S.hit)CU.glide([[262,-370,0],460,.5,-.26,.68,.1],[[268,-468,0],360,.4,-.1,.66,-.02],E.io(seg01(t,0,.48)));else CU.glide([[285,-430,0],420,-.35,.08,.7,-.1],[[290,-170,0],600,-.1,.06,.66,0],E.io(seg01(t,.56,1.1)));},
+     if(!S.hit)CU.glide([[262,-350,0],470,.5,-.22,.68,.1],[[266,-396,0],330,.4,-.08,.66,-.02],E.io(seg01(t,0,.48)));else CU.glide([[285,-390,0],400,-.35,.06,.7,-.1],[[290,-170,0],600,-.1,.06,.66,0],E.io(seg01(t,.56,1.1)));},
    impDyn:imp,fx(S,t){if(!S.hit)crackle('F',clamp(t*3,0,1)*1.4);bolts(S,290,13);}},
   {d:1.2,enter(S){CU.at(D,340,0,-1);D.pose=D.P.down;CU.at(A,150,-90,1);S.ld=0;S.h=null;},
    upd(u,t,S){night(.3*(1-u),'#0c0004');A.y=Math.min(0,lerp(-90,0,E.i(seg01(t,0,.16))));if(A.y>=0&&!S.ld){S.ld=1;dust(A.x,10,0,1.1);SFX.land(.8);shake(6);}CU.keys(A,t,[[0,downF],[.16,landC,'i'],[.42,landC,'l'],[.85,'win','io'],[1.2,'win']]);CU.glide([[176,-92,0],360,.5,-.1,.62,.04],[[235,-104,0],520,.05,.06,.58,0],E.io(u));letOut(u,.8);}},

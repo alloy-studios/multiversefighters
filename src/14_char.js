@@ -13,7 +13,8 @@ uniform vec4 uOut;   // outline: width in pixels, mode, spread along the normal,
 out vec3 vW,vN,vB,vBN;out vec4 vC,vM;
 void main(){
 #ifdef SKIN
- vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);for(int i=0;i<4;i++){int b=int(aJ[i])*3;float w=aW[i];r0+=uBo[b]*w;r1+=uBo[b+1]*w;r2+=uBo[b+2]*w;}
+ vec4 r0=vec4(0.),r1=vec4(0.),r2=vec4(0.);vec4 wt=aW/max(dot(aW,vec4(1.)),1e-3);   // bytes rarely add up to one, and the error grows with height above the ground
+ for(int i=0;i<4;i++){int b=int(aJ[i])*3;float w=wt[i];r0+=uBo[b]*w;r1+=uBo[b+1]*w;r2+=uBo[b+2]*w;}
  vec4 p=vec4(aP,1.);vW=vec3(dot(r0,p),dot(r1,p),dot(r2,p));vN=normalize(vec3(dot(r0.xyz,aN.xyz),dot(r1.xyz,aN.xyz),dot(r2.xyz,aN.xyz)));
 #else
  vW=aP;vN=normalize(aN.xyz);

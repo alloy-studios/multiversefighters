@@ -297,5 +297,5 @@ CUTS.rin=(A,D)=>{const col=A.ch.col,L=o=>Q('lancer',o);
    enter(S){A.ctrail=null;CU.at(A,285,0,1);A.pose=lunge;A.hot=1;D.y=-60;D.pose=D.P.hurtH;const c=CU.chest(D);SFX.impact();shake(24);S.sk=0;S.go=0;S.bt=gameT;ring(c[0],c[1],col,14,360,.7,14);fx('spark',{x:c[0],y:c[1],d0:[1100,0,0],mid:1,sy:24,c:col,l:.62,e:1,k:3,push:20});fx('star',{x:c[0],y:c[1],s:[40,210],c:col,l:.3,k:2.6,push:24});flashLight(c[0],c[1],col,800,8,.6,80);
      for(let i=0;i<150;i++){const a=rnd(TAU),b=rnd(1,-1),s=rnd(900,160),q=Math.sqrt(1-b*b);petal(c[0],c[1],0,Math.cos(a)*q*s,Math.sin(a)*q*s-80,b*s,rnd(2.6,1));}},
    upd(u,t,S,dt){night(.55*(1-seg01(t,.8,1.5)),'#1a000e');if(t>.13&&!S.go){S.go=1;launch(D,-260,-700,-90);}if(S.go)flying(D,dt);CU.keys(A,t,[[0,flyL],[.14,lunge2,'o'],[.42,lunge,'o'],[.75,rise,'io'],[1.05,tw1,'io'],[1.3,tw2,'l'],[1.75,'stance','io']]);A.x=285+66*E.o(seg01(t,.1,.45));if(t>.13&&!S.sk){S.sk=1;dust(A.x,10,1,1.2);}if(t>.13&&t<.45&&rnd()<.5)dust(A.x+rnd(20,-20),4,-1,.4);A.ctrail=t>1&&t<1.35?'w':null;A.look=[.6,0];
-     CU.glide([[250,-84,0],270,.78,-.05,.66,-.06],[[215,-96,0],560,.1,.07,.58,0],E.io(seg01(u,.14,.85)));letOut(u);}},
+     CU.glide([[238,-122,0],360,.7,-.05,.66,-.06],[[215,-104,0],580,.1,.07,.58,0],E.io(seg01(u,.14,.85)));letOut(u);}},
  ]};};
