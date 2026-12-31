@@ -41,7 +41,7 @@ const { int, str, arr, grow } = require("./lib");
  *   training). Ultimate cutscenes cannot be skipped (only entrances, win
  *   screens and path scenes take a skip), nothing else can start until one
  *   ends, and every ultimate opens with the 0.68 s super flash. The shortest
- *   cutscene, measured in real time by playing all thirteen at 60 frames a
+ *   cutscene, measured in real time by playing every one at 60 frames a
  *   second, is Morrow's Hollow Grasp at 7.00 s (the rest run 7.4 to 11.8 s).
  *   So two ultimates are at least 7.00 + 0.68 = 7.68 s apart. The game before
  *   its 3D rework had a shorter one (5.45 + 0.62 = 6.07 s), and a browser can
@@ -88,7 +88,9 @@ const RATES = { wins: 1 / 9.5, ults: 1 / 6 };
 const MAX_COUNT = 10000000;
 const BEST_MAX = 3;
 
-// the game's SPECIAL table: every limited guest and their event window (local dates)
+// the game's SPECIAL table: every limited guest and their event window (local dates).
+// The first four have left the game and their events are over. Their ids stay so that
+// what players earned is not wiped from their accounts; the game ignores them.
 const LIMITED = {
   gojo: { from: "2026-09-26", to: "2026-10-27" },
   goku: { from: "2026-09-28", to: "2026-11-09" },
@@ -97,7 +99,7 @@ const LIMITED = {
   salvo: { from: "2026-12-31", to: "2027-02-15" },
   knell: { from: "2026-12-31", to: "2027-02-15" },
 };
-// the game's PATHS table
+// the game's PATHS table, and the paths of the four that left
 const PATHS = ["gojo", "goku", "yuji", "naruto", "salvo", "knell"];
 // the game's unlockable fighters: id -> { type: "wins" | "ults" | "diff" | "path", n, id }
 const UNLOCK = {};

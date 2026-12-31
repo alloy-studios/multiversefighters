@@ -15,9 +15,9 @@ const PATH={id:null,i:0,pending:null};
 const LPOSE={};
 const lineDur=s=>clamp(1.5+s.length*.052,2.4,6.2);
 /* how someone stands when they are only talking */
-const TALKP={bolt:SP({fx:[14,-14],y:3,lean:-.04,hd:-.05,aF:[.25,.6,0],aB:[-.05,.5,0]}),goku:SP({fx:[12,-14],y:3,lean:-.02,hd:0,aF:[.2,.35,0],aB:[-.05,.4,0]}),
-  yuji:SP({fx:[12,-13],y:3,lean:.02,hd:.02,aF:[.22,.45,0],aB:[-.05,.4,0]}),naruto:SP({fx:[14,-14],y:3,lean:-.03,hd:-.05,aF:[.3,1.0,0],aB:[-.1,.5,0]}),sol:SP({fx:[12,-12],y:3,lean:-.02,hd:.03,aF:[.42,1.42,0],aB:[.36,1.42,0],gF:1,gB:1}),grim:SP({fx:[14,-16],y:4,lean:.02,hd:.06,aF:[.35,.9,0],aB:[.1,.7,0],wa:3.95,gB:1}),gojo:SP({fx:[10,-12],y:2,lean:-.07,hd:-.08,aF:[.2,.5,0],aB:[.15,.5,0]})};
-function talkPose(f,on){const b=f.ch.id==='gojo'?f.P.stance:TALKP[f.ch.id]||f.P.win,p=breathe(f,b),t=gameT*2.1+f.side*2;if(on){p.hd+=Math.sin(t*1.7)*.05;p.lean+=Math.sin(t)*.025;p.aB[0]+=Math.sin(t*1.3)*.1;p.tw=(p.tw||0)+Math.sin(t*.8)*.06;p.hy=(p.hy||0)+Math.sin(t*1.1)*.08;}return p;}
+const TALKP={bolt:SP({fx:[14,-14],y:3,lean:-.04,hd:-.05,aF:[.25,.6,0],aB:[-.05,.5,0]}),
+  sol:SP({fx:[12,-12],y:3,lean:-.02,hd:.03,aF:[.42,1.42,0],aB:[.36,1.42,0],gF:1,gB:1}),grim:SP({fx:[14,-16],y:4,lean:.02,hd:.06,aF:[.35,.9,0],aB:[.1,.7,0],wa:3.95,gB:1})};
+function talkPose(f,on){const b=TALKP[f.ch.id]||f.P.win,p=breathe(f,b),t=gameT*2.1+f.side*2;if(on){p.hd+=Math.sin(t*1.7)*.05;p.lean+=Math.sin(t)*.025;p.aB[0]+=Math.sin(t*1.3)*.1;p.tw=(p.tw||0)+Math.sin(t*.8)*.06;p.hy=(p.hy||0)+Math.sin(t*1.1)*.08;}return p;}
 
 /* ---------------- shots ---------------- */
 /* a run of lines shares one shot; each line gets its own subtitle window */
@@ -50,21 +50,7 @@ function sceneCine(shots,chord){const pad=chord||[110,146.8,196];
   if(shots.length)(shots[0].ev=shots[0].ev||[]).push([.05,()=>{MUS.intense=0;SFX.pad(pad,Math.min(30,shots.reduce((a,s)=>a+s.d,0)+2),.035);}]);
   return{movie:1,scene:1,shots};}
 
-/* ---------------- entrances ---------------- */
-/* he walks out of the rain, and the rain does not touch him */
-PLATE.gojoArrive=()=>({enter(){FTR[1].hide=1;CU.at(FTR[0],0,0,1,-230);},upd(u,t,S,dt){const f=FTR[0],k=E.o2(clamp(u*1.25,0,1)),w=k<.99?1:0;f.z=lerp(-230,60,k);f.pose=breathe(f,f.P.stance);const s=Math.sin(t*5.2)*w*(1-k*.6);f.pose.lF[0]+=s*.42;f.pose.lB[0]-=s*.42;f.pose.lF[1]-=Math.max(0,s)*.4;f.pose.lB[1]-=Math.max(0,-s)*.4;f.pose.y+=Math.abs(s)*3-2;CU.turn(f,1.12);f.look=[.2,0];
-    CU.eye([-34,-lerp(34,122,E.ss(u)),lerp(330,235,E.ss(u))],[0,-118,f.z],.62,.03);},
-  fx(S,t){const f=FTR[0],x=f.x,y=-104,z=f.z;for(let i=0;i<9;i++){const q=(t*1.9+hash(i*3.7))%1,a=hash(i*9.1+Math.floor(t*1.9+hash(i*3.7)))*TAU,e=(hash(i*5.3+Math.floor(t*1.9+hash(i*3.7)))-.2)*1.4;card('ring',{x:x+Math.cos(a)*Math.cos(e)*58,y:y-Math.sin(e)*92,z:z+Math.sin(a)*Math.cos(e)*58,s:4+q*17,face:[Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e)],c:'#8ad8ff',a:(1-q)*.7,e:.2,k:1.6});}glowLight(x,y,'#8ad8ff',260,.8,z+60);}});
-/* something falls out of the sky, stands up, and scratches its head */
-PLATE.gokuArrive=()=>({enter(S){FTR[1].hide=1;CU.at(FTR[0],0,-900,1,0);S.hit=0;},upd(u,t,S,dt){const f=FTR[0],T=.62;if(t<T){const k=t/T;f.y=lerp(-900,0,k*k);f.pose=copyPose(f.P.tuck);CU.eye([150,-60,430],[0,lerp(-420,-90,k),0],.8,.04);}
-    else{if(!S.hit){S.hit=1;f.y=0;quakeFX(0,'#7fbcff',1.5);shake(18);SFX.impact();POST.flash=.7;POST.flashC='#dfe8ff';}const q=t-T;CU.keys(f,q,[[0,POSE.kneel],[.7,POSE.kneel],[1.4,TALKP.goku,'io'],[2.2,SP({fx:[12,-14],y:3,lean:-.05,hd:-.1,aF:[2.6,2.35,0],aB:[-.05,.4,0],gF:1}),'io'],[4.5,SP({fx:[12,-14],y:3,lean:-.05,hd:-.06,aF:[2.55,2.3,0],aB:[-.05,.4,0],gF:1})]]);f.pose=breathe(f,f.pose);
-      CU.glide([[0,-70,0],430,.5,.06,.7],[[0,-128,0],210,.42,.03,.6],E.ss(clamp(q/3,0,1)));}},
-  fx(S,t){const f=FTR[0];if(t<.62){card('spark',{x:f.x,y:f.y-420,z:0,d:[0,430,0],sy:34,c:'#7fbcff',k:2.4,e:.4});card('glow',{x:f.x,y:f.y-80,z:0,s:120,c:'#7fbcff',k:1.4});glowLight(f.x,f.y,'#7fbcff',700,5,60);}}});
-/* a shape in the dust becomes a boy with his hood down */
-PLATE.yujiArrive=()=>({enter(){FTR[1].hide=1;CU.at(FTR[0],-260,0,1,-60);},upd(u,t,S,dt){const f=FTR[0];if(f.x<-6){CU.run(f,Math.min(108,(6-f.x)*2.4+20),dt);}else f.pose=talkPose(f,1);CU.eye([lerp(70,96,u),-lerp(26,96,E.ss(u)),lerp(330,190,E.ss(u))],[lerp(f.x,0,u),-110,f.z],.6,-.03);if(rnd()<.35)dust(f.x+rnd(60,-60),1,1,1.4);}});
-/* bang, smoke, and rather more of him than there should be */
-PLATE.narutoArrive=()=>({enter(S,C){FTR[1].hide=1;FTR[0].alpha=0;CU.at(FTR[0],0,0,1,0);S.n=0;},upd(u,t,S,dt){const f=FTR[0];f.alpha=t>.5?1:0;const id=f.ch;f.pose=clipPose({k:[[0,f.P.recover],[.55,f.P.recover],[.95,f.P.win,'b'],[2.6,f.P.win],[3.2,TALKP.naruto,'io'],[9,TALKP.naruto]]},t,f);f.pose=breathe(f,f.pose);CU.glide([[0,-120,0],420,-.45,.02,.66],[[0,-124,0],250,.45,.06,.56],E.ss(u));},
-  ev:[[.35,()=>{poof(0,-90,2.4,20);SFX.boom(.5);shake(8);}],[.5,()=>poof(-90,-70,1.2,-40)],[.62,()=>poof(100,-60,1.1,-60)]]});
+/* entrances (PLATE.<id>Arrive) live with their fighters */
 
 /* ---------------- flow ---------------- */
 function pathLvl(){const n=PATHS[PATH.id].fights.length,r=PATH.i===0?-1:PATH.i>=n-1?1:0;return clamp(GAME.diff+r,0,AIL.length-1);}

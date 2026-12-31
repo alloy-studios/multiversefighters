@@ -103,7 +103,7 @@ function streaks(p,dir,col,a,n,o){o=o||{};n=n||26;const r=o.r||300,L=o.len||240;
 
 /* ---------------- super flash: time stops and the camera swings in ---------------- */
 const POWP={};
-function powerPose(f){const id=f.ch.id;if(!POWP[id]){const st=f.P.stance,p=copyPose(SP({fx:[26,-26],y:16,lean:.12,ch:-.04,hd:.26,aF:[.55,1.5,0],aB:[-.35,1.35,0],gF:1,gB:1}));const gF=_A3(st,'aF')-st.wa,gB=_A3(st,'aB')-(st.wb||0);p.wa=_A3(p,'aF')-gF;p.wb=_A3(p,'aB')-gB;if(f.ch.two||f.ch.pockets){p.aF=st.aF.slice();p.aB=st.aB.slice();p.wa=st.wa;}p.tw=.22;POWP[id]=p;}return POWP[id];}
+function powerPose(f){const id=f.ch.id;if(!POWP[id]){const st=f.P.stance,p=copyPose(SP({fx:[26,-26],y:16,lean:.12,ch:-.04,hd:.26,aF:[.55,1.5,0],aB:[-.35,1.35,0],gF:1,gB:1}));const gF=_A3(st,'aF')-st.wa,gB=_A3(st,'aB')-(st.wb||0);p.wa=_A3(p,'aF')-gF;p.wb=_A3(p,'aB')-gB;if(f.ch.two){p.aF=st.aF.slice();p.aB=st.aB.slice();p.wa=st.wa;}p.tw=.22;POWP[id]=p;}return POWP[id];}
 function superFlash(f){
   FLASH={f,t:0,d:.68,p0:copyPose(f.pose)};SFX.flash&&SFX.flash();hitstop=0;f.ghosts.length=0;f.hot=0;f.ctrail=null;
   const h=CU.chest(f);ring(h[0],h[1],f.ch.col,10,240,.5,10);sparks(h[0],h[1],30,f.ch.col,760,undefined,0,3,.6);

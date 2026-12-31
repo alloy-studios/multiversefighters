@@ -66,7 +66,6 @@ function solveRig(R,f,dt,o){
   for(const[s,A,sg]of[['F',K.aF,1],['B',K.aB,-1]]){
     let sh=at(2,J['sh'+s]);const w2=u2(A.w),s2=u2(A.s),ext=clamp(dist2(A.w,A.s)/(60*S),0,1);
     let t=[w2[0],w2[1],sg*lerp(17.5,ch.wep==='none'?3:6,E.ss(clamp((ext-.5)/.48,0,1)))*S*(ch.rw>1?1+(ch.rw-1)*.6:1)+(s==='F'?po.zF||0:po.zB||0)*S];
-    if(ch.pockets){const dx=(A.w[0]-A.s[0])/S-20,dy=(A.w[1]-A.s[1])/S-50,q=E.ss(clamp((17-Math.hypot(dx,dy))/8,0,1));if(q>0){t=vlerp(t,at(0,[3.2,93.5,sg*14.2]),q);hands['p'+s]=q;}}
     // hands held close in front of the body sit on its centre line, not inside it
     const fwd=vsub(t,sh);sh=vadd(sh,vnorm(fwd),2.6*S*ext);
     hands[s]={sh,t,A,sg,ext,s2};}
@@ -75,7 +74,7 @@ function solveRig(R,f,dt,o){
       a.t[2]=_q(a.t[2],7*S,wt);b.t=vlerp(b.t,vadd(a.t,wF,q*S),wt);b.on=wt;}
     if(ch.wep==='daggers')wB=wdir(po.wb,1,-1);}
   for(const[s,a0]of[['F',5],['B',8]]){const h=hands[s],A=h.A,sg=h.sg,e2=u2(A.e),m=[(h.s2[0]+A.w[0])/2,(h.s2[1]-A.w[1])/2,0];let d=vsub(e2,m);const st=clamp(vlen(d)/(17*S),0,1);d=vnorm(d);
-    const pole=[d[0]*st*1.1-.12,d[1]*st*1.1-.42,sg*(.95-.35*st)+(hands['p'+s]||0)*sg*1.4],q=ik3(h.sh,h.t,31*S,29*S,pole),el=q[0],wr=q[1],front=vmul(q[2],-1);
+    const pole=[d[0]*st*1.1-.12,d[1]*st*1.1-.42,sg*(.95-.35*st)],q=ik3(h.sh,h.t,31*S,29*S,pole),el=q[0],wr=q[1],front=vmul(q[2],-1);
     F[a0]=frY(h.sh,vnorm(vsub(el,h.sh)),front);const fd=vnorm(vsub(wr,el));F[a0+1]=frY(el,fd,front);
     // the hand
     const wd=s==='F'?wF:wB,holds=wd&&(s==='F'||wB)||(h.on>.5);let hf;const grip=s==='F'?po.gF:po.gB;
@@ -87,7 +86,7 @@ function solveRig(R,f,dt,o){
     const tgt=holds?HANDC[0]:HANDC[grip]||HANDC[0],cu=R.cu[s==='F'?0:1];cu[0]=_q(cu[0],tgt[0],o.snap?1:Math.min(1,k*1.2));cu[1]=_q(cu[1],tgt[1],o.snap?1:Math.min(1,k*1.2));
     const fb=s==='F'?17:26,hx3=hf.slice(3,6),hy3=hf.slice(6,9),hz3=vmul(hf.slice(9,12),sg);   // hz3: out of the palm
     const hp=(x,y,z)=>[wr[0]+(hx3[0]*x+hy3[0]*y+hz3[0]*z)*S,wr[1]+(hx3[1]*x+hy3[1]*y+hz3[1]*z)*S,wr[2]+(hx3[2]*x+hy3[2]*y+hz3[2]*z)*S];
-    FING.forEach((g,i)=>{let c1=cu[0],c2=cu[1];if(!holds){if(grip===2&&ch.sign&&i>1){c1=1.45;c2=1.6;}else if(grip===2&&ch.sign){c1=.02;c2=.05;}if(grip===1)c1+=(1.5-i)*.05;}
+    FING.forEach((g,i)=>{let c1=cu[0],c2=cu[1];if(!holds){if(grip===1)c1+=(1.5-i)*.05;}
       const y1=vadd(vmul(hy3,Math.cos(c1)),hz3,Math.sin(c1)),z1=vadd(vmul(hz3,Math.cos(c1)),hy3,-Math.sin(c1)),sp=grip===1&&!holds?(1.5-i)*.09:0,y1s=vnorm(vadd(y1,hx3,sp)),o1=hp(g[0],g[1],0),o2=vadd(o1,y1s,g[2]*.5*S),y2=vadd(vmul(y1s,Math.cos(c2)),z1,Math.sin(c2)),z2=vadd(vmul(z1,Math.cos(c2)),y1s,-Math.sin(c2));
       F[fb+i*2]=fr(o1,hx3,y1s,vmul(z1,sg));F[fb+i*2+1]=fr(o2,hx3,y2,vmul(z2,sg));});
     {const c=holds||grip===0||grip===3?1.1:grip===2?.5:.25,y=vnorm(vadd(vadd(vmul(hy3,.75),hx3,.65-c*.55),hz3,c*.62)),x=vnorm(vsub(hx3,vmul(y,vdot(hx3,y))));F[fb+8]=fr(hp(3.6,3,1.2),x,y,vcross(x,y));}

@@ -1,7 +1,7 @@
 # UMBRA — a duel of shadows
 
 A 3D fighting game in the spirit of Street Fighter, Dragon Ball FighterZ and
-Guilty Gear. Fourteen sculpted, cel-shaded fighters on eight 3D stages, fought
+Guilty Gear. Ten sculpted, cel-shaded fighters on eight 3D stages, fought
 on a side-on plane, with ultimates filmed by a camera that goes anywhere.
 
 The game ships as a single `index.html`. There are no images, models or sound
@@ -82,10 +82,6 @@ motion and single two-tone impact frames. Each fighter has one:
 | **GRIM** | Keeper of the Last Gate | scythe | *The Last Gate*: a gate grows out of the earth and opens, and he reaps your shadow into it |
 | **BOLT** | Stormfist | storm gauntlets | *Stormbreaker*: a rush cut like a boxing highlight reel, then lightning strikes his raised fist and he drives it straight through you |
 | **RIN** | Petal Lancer | spear | *Thousand Petals*: a barrage of thrusts, each at a different height, then a whirlwind of petals pins you and she dashes straight through it |
-| **GOJO** | The Strongest *(limited time)* | none | *Hollow Purple*: the blindfold comes down, Blue forms in one hand and Red in the other, and he brings them together. What he lets go gouges a burning trench through the stage and goes off somewhere far out of sight. Below 35% health it becomes *Domain Expansion: Infinite Void* |
-| **GOKU** | Ultra Instinct *(limited time)* | open hand | *Kamehameha*: you swing at him again and again and never touch him. One palm into the gap, a flurry from every side, then he vanishes, reappears high above you, and drives you into the ground with a beam |
-| **YUJI** | The Vessel *(limited time)* | fists | *Black Flash*: a jab, a cross, then a punch that lands in the same instant as his cursed energy and turns the world black and red. He follows them up and does it again from above |
-| **NARUTO** | The Loudest Ninja *(limited time)* | none | *Rasengan*: smoke, and four more of him. They kick you into the sky one after another, he forms a spinning sphere above you with a clone's help, dives, and rides you all the way down into the ground |
 | **SALVO** | The Last Firework-Maker *(limited time)* | rockets | *Grand Finale*: she strikes a light on her glove, kicks off the show with an uppercut, and three rockets chase you across the sky. Then she shoulders the mortar, and the big shell fills the whole night |
 | **KNELL** | Ringer of the Last Hour *(limited time)* | a bell on a pole | *Twelve Strokes*: a clock face opens on the ground and he strikes you from every hour of it, eleven times. Silence. Then a giant bell drops over you, and he rings midnight |
 
@@ -115,73 +111,6 @@ signed in to an Alloy account, it also follows you to any device (see
 To try every special fighter without saving anything, add `?unlock` to the
 address, e.g. `index.html?unlock`. It only works on your own machine (opened
 as a file, or from `localhost` / `127.0.0.1`); anywhere else it does nothing.
-
-### GOJO: The Strongest
-
-*Limited time: 26 September to 26 October 2026.* He fights with his hands in
-his pockets.
-
-| Input | Move |
-|---|---|
-| Light chain, overhead, low, sweep, air attacks | Kicks. The hands stay in the pockets. |
-| Heavy | A two-finger flick |
-| Special | *Blue*: an orb that drags you in and hits five times |
-| → + Special | *Red*: a blast that throws you across the stage |
-| ← + Special | *Infinity*: anything that touches him stops. A melee attacker freezes for a moment and he counters. Projectiles vanish. It doesn't stop ultimates. |
-| Ultimate | *Hollow Purple* |
-| Ultimate below 35% health | *Domain Expansion: Infinite Void* |
-
-**His path, *The Strongest, Visiting*:** a stranger in a blindfold walks out of
-the rain and picks four fights: Bolt, Vex, Goliath and Grim.
-
-### GOKU: Ultra Instinct
-
-*Limited time: 28 September to 8 November 2026.* A silver aura, and he never
-blocks.
-
-| Input | Move |
-|---|---|
-| Hold back | *Ultra Instinct*: instead of blocking, his body moves on its own. He sways back or ducks under the hit and leaves an afterimage where it was going. No chip damage, and the attacker gets nothing to cancel from. Projectiles fly on past. While you hold back with an attack coming, he weaves. Throws still catch him. |
-| Light chain, heavy, overhead, low, sweep, air attacks | Fast punches and kicks, with afterimages on the big ones |
-| Special | *Ki Blast*: one quick shot from an open palm |
-| → + Special | *Instant Transmission*: two fingers to his forehead, gone, and back behind you with a palm strike |
-| ← + Special | *Dragon Fist*: a rising punch, invincible on startup |
-| Ultimate | *Kamehameha* |
-
-**His path, *A Good Fight*:** something falls out of the sky over the
-monastery, and it wants a fight: Sol, Bolt, Goliath and Grim.
-
-### YUJI: The Vessel
-
-*Limited time: 1 October to 15 November 2026.* He fights with his fists.
-
-| Input | Move |
-|---|---|
-| Any punch | *Black Flash*: a punch can land in the same instant as his cursed energy and hit two and a half times as hard, with the frame flashing black and red. The longer his combo and the more Black Flashes he has already landed this round, the likelier the next one is |
-| Light chain, heavy, overhead, low, sweep, air attacks | Fast boxing and kicks |
-| Special | *Divergent Fist*: the punch lands, and his cursed energy lands a beat later for a second hit that knocks you away |
-| → + Special | *Manji Kick*: in fast with a spinning kick |
-| ← + Special | *Rising Knee*: straight up, invincible on startup |
-| Ultimate | *Black Flash* |
-
-**His path, *A Proper Death*:** a kid with a hood under his collar goes looking
-for whatever keeps making the shadows: Ashen, Morrow, Vex and Grim.
-
-### NARUTO: The Loudest Ninja
-
-*Limited time: 1 October to 15 November 2026.* He never fights alone.
-
-| Input | Move |
-|---|---|
-| Light chain, heavy, overhead, low, sweep, air attacks | Punches and kicks from a low ninja stance |
-| Special | *Rasengan*: in fast with a spinning sphere that grinds, then throws you |
-| → + Special | *Shadow Clones*: a hand seal, a puff of smoke, and two of him run in. Each hits once and vanishes. Two at a time |
-| ← + Special | *Substitution*: hit him now and you hit a log; he is already behind you, kicking. Projectiles just hit the log |
-| Ultimate | *Rasengan* |
-
-**His path, *The Long Way Round*:** a loud kid in a headband arrives in a puff
-of smoke and decides to beat everyone and then be friends: Vex, Rin, Bolt and
-Goliath.
 
 ### SALVO: The Last Firework-Maker
 
@@ -215,10 +144,9 @@ hour still has to be struck.
 **His path, *The Last Hour*:** four doors left on the round before the year can
 rest: Ashen, Morrow, Grim and Salvo.
 
-Every limited fighter has a `SPECIAL.<id>` entry with the event dates: the New
-Year pair are in `src/34_newyear.js`, the earlier guests in `src/22_guests.js`.
-Change them there, then run `build.sh`. `from` is the first day and `to` is the day after the last
-(local dates). Events can overlap; the title screen lists every one that is
+The event dates are in `src/34_newyear.js`: change `SPECIAL.salvo` or
+`SPECIAL.knell`, then run `build.sh`. `from` is the first day and `to` is the
+day after the last (local dates). Events can overlap; the title screen lists every one that is
 on (three or more are listed compactly). Remove an entry to make that fighter
 permanent, and keep `alloy/validator.js` in step.
 
@@ -247,7 +175,8 @@ rise as fast as the game's own round timers and unskippable cutscenes allow (the
 working is in the file). A limited guest is only kept if the server's own clock
 is inside that fighter's event window, whatever the player's clock says. When a
 special fighter or a path is added to the game, add it to the tables at the top
-of the validator too.
+of the validator too. When one leaves, keep its line there: removing it would
+wipe what players earned from their accounts.
 
 ## Stages
 
@@ -274,8 +203,8 @@ Change the files in `src/`, never `index.html` itself.
 | `00`–`04` | Page head (with the Alloy home check), maths, the skeleton, poses, the roster |
 | `10`–`16` | Renderer, geometry, the 3D rig, cloth, character shading, the sculpting tools and the fighters |
 | `17`–`19` | Stages, the view (shadows, reflections, outlines) and effects |
-| `20`–`26` | Fight rules, moves, guests, combat, sound, idle life, loading |
-| `30`–`33` | Cutscene engine, all ultimates, the computer opponent |
+| `20`–`26` | Fight rules, moves, combat, sound, idle life, loading |
+| `30`–`32` | Cutscene engine, all ultimates, the computer opponent |
 | `34` | The New Year event: everything for Salvo and Knell except their models |
 | `40`–`60` | Special fighters and saving, paths, controls, interface, main loop |
 

@@ -3,7 +3,6 @@
    Directions are in facing space: +1 = toward the opponent.
    ======================================================================= */
 const GRAV=2900,ARENA=820,MAXSEP=620,BUF_T=.16;
-const CRIT={};   // per-fighter critical hits: CRIT[id](attacker, victim, hit, point) -> damage multiplier, for hits marked crit
 let FTR=[],PROJ=[],hitstop=0,gameT=0,slowmo=1;
 const WSEGS={bell:[[50,0,90,0,23],[0,0,50,0,6]],odachi:[[4,0,104,-6,8]],daggers:[[4,0,34,-1,8]],hammer:[[48,0,92,0,24],[0,0,48,0,6]],staff:[[-38,0,118,0,9]],
   scythe:[[0,0,74,0,7],[72,4,10,60,11]],spear:[[-40,0,140,0,8]]};
@@ -175,7 +174,6 @@ function applyHit(a,d,h,pt,proj){
     if(pf&&H.cls!=='U'&&!H.multi)return perfectGuard(a,d,H,pt,proj,push);
     d.guard-=(H.dmg*.33+(H.cls==='H'?7:H.cls==='S'?4:1))*(H.multi?.6:1);d.guardT=1.1;
     if(d.guard<=0&&H.cls!=='U')return guardBreak(a,d,H,pt,push);
-    if(d.ch.dodge)return uiDodge(a,d,H,pt,proj,push);   // some fighters never block: they are just not there
     const chip=H.chip?Math.round(H.dmg*.12):0;d.hp=Math.max(d.hp>1?1:0,d.hp-chip);
     setSt(d,'block',.03);d.stun=H.bs;d.crouch=d.in.d?1:0;d.vx=push*H.kb*.9;
     if(!proj&&Math.abs(d.x)>ARENA-30)a.vx=-push*H.kb*.6;
@@ -191,7 +189,7 @@ function applyHit(a,d,h,pt,proj){
   a.combo=comboOn?a.combo+1:1;if(!comboOn)a.comboDmg=0;
   let dmg=H.dmg*a.ch.pow*prorate(a.combo)*(counter?1.2:1);
   if(a.exOn&&!proj&&H.cls==='S'||proj&&proj.ex)dmg*=1.35;
-  if(H.crit&&CRIT[a.ch.id])dmg*=CRIT[a.ch.id](a,d,H,pt);dmg=Math.round(dmg);
+  dmg=Math.round(dmg);
   d.hp=Math.max(0,d.hp-dmg);d.redT=.9;a.comboDmg+=dmg;a.stats.dmg+=dmg;a.stats.maxCombo=Math.max(a.stats.maxCombo,a.combo);a.comboT=1.2;
   a.meter=Math.min(100,a.meter+dmg*.09+(H.cine?0:2));d.meter=Math.min(100,d.meter+dmg*.06);
   const air=!d.ground||H.lift||H.kd==='launch';
@@ -218,7 +216,7 @@ function applyHit(a,d,h,pt,proj){
 /* a guard raised in the last eighth of a second: no chip, no push, they stagger, and a shot goes back where it came from */
 function perfectGuard(a,d,H,pt,proj,push){d.meter=Math.min(100,d.meter+12);d.guard=Math.min(100,d.guard+25);d.perfect=.22;d.inv=Math.max(d.inv,.12);d.awayT=-9;setSt(d,'block',.02);d.stun=.07;d.crouch=d.in.d?1:0;d.vx=0;
   perfectFX(pt[0],pt[1],push,d.ch.col);fxText('PERFECT',d);hitstop=Math.max(hitstop,.16);GAME.sl=.16;camPunch(.03);SFX.perfect&&SFX.perfect();
-  if(proj){if(proj.noclash||!proj.vx){proj.spent=1;return 0;}proj.own=d;proj.vx*=-1.2;proj.vy*=-.5;proj.dir*=-1;proj.t=0;proj.life=Math.max(proj.life,1);proj.hitN=2;proj.x=d.x+push*-40;if(proj.actor){proj.life=0;}return 0;}
+  if(proj){if(proj.noclash||!proj.vx){proj.spent=1;return 0;}proj.own=d;proj.vx*=-1.2;proj.vy*=-.5;proj.dir*=-1;proj.t=0;proj.life=Math.max(proj.life,1);proj.hitN=2;proj.x=d.x+push*-40;return 0;}
   if(a.st==='move'&&a.ground){a.mv=null;a.st='hit';a.t=0;a.stun=.42;a.hurt='H';a.vx=-push*170;a.ry=0;a.hot=0;a.alpha=1;blendTo(a,.05);}return 2;}
 /* guard long enough and it shatters */
 function guardBreak(a,d,H,at,push){d.guard=70;d.guardT=2;d.st='hit';d.t=0;d.stun=1.05;d.hurt='M';d.mv=null;d.vx=push*230;d.gb=1.05;blendTo(d,.04);hitstop=Math.max(hitstop,.2);shake(12);camPunch(.06);const x=d.x-push*20,y=d.y-110,col=d.ch.col;
@@ -230,7 +228,7 @@ function wallBounce(f){const s=sgn(f.x);f.wb=1;f.x=s*(ARENA-2);const v=Math.abs(
 /* ---------------- projectiles ---------------- */
 function spawnProj(f,o){
   const p=Object.assign({own:f,x:f.x+(o.dx||60)*f.face,y:f.y+f.ry+(o.dy||-100),vx:(o.v||700)*f.face,vy:0,r:22,life:2,t:0,h:{dmg:60,hs:.45,bs:.28,kb:220,stop:.08,cls:'S'},kind:'orb',hitN:1},o);
-  p.dir=f.face;p.sc=1;if(f.exOn&&!p.h.cine){p.ex=1;p.sc=p.actor?1:1.35;p.vx*=1.15;p.r*=1.3;p.hitN=p.kind==='kunai'?1:2;}PROJ.push(p);return p;
+  p.dir=f.face;p.sc=1;if(f.exOn&&!p.h.cine){p.ex=1;p.sc=1.35;p.vx*=1.15;p.r*=1.3;p.hitN=p.kind==='kunai'?1:2;}PROJ.push(p);return p;
 }
 function updProj(dt){
   for(let i=PROJ.length-1;i>=0;i--){const p=PROJ[i];if(!p)continue;p.t+=dt;p.life-=dt;
@@ -425,8 +423,8 @@ function targetPose(f,dt){
   case 'idle':{
     const threat=o&&(o.st==='move'&&o.mv.hits||PROJ.some(p=>p.own===o))&&Math.abs(o.x-f.x)<420;
     const guard=holdAway(f,o)&&threat;
-    if(f.crouch)return guard?(f.ch.dodge?uiWeave(f,dt,1):P.crouchB):breathe(f,P.crouch);
-    if(guard)return f.ch.dodge?uiWeave(f,dt):P.block;
+    if(f.crouch)return guard?P.crouchB:breathe(f,P.crouch);
+    if(guard)return P.block;
     if(Math.abs(f.vx)>20)return gaitPose(f,sgn(f.vx)*f.face,dt);
     if(f.crouch!==1&&f.hp<f.hpMax*.25)return tiredPose(f);
     return breathe(f,P.stance);}
@@ -438,7 +436,7 @@ function targetPose(f,dt){
   case 'dash':return dashPose(f,clamp(f.t/(f.dashDir>0?.3:.32),0,1));
   case 'move':return clipPose(f.mv,Math.min(f.mt,f.mv.d),f);
   case 'hit':if(!f.ground)return mixPose(P.tumble,P.fall,clamp((f.vy+150)/300,0,1)*.3);return hurtPose(f);
-  case 'block':return f.ch.dodge?uiPose(f,dt):f.crouch?P.crouchB:P.block;
+  case 'block':return f.crouch?P.crouchB:P.block;
   case 'down':case 'ko':return P.down;
   case 'getup':{const u=f.t/.42;return u<.5?mixPose(P.down,P.recover,E.io(u/.5)):mixPose(P.recover,P.stance,E.o((u-.5)/.5));}
   case 'throw':return throwPose(f);

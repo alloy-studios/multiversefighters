@@ -258,27 +258,18 @@ function updStage(dt){
     STG.bolt=Math.max(0,STG.bolt-dt*2.6);const b=STG.bolt*(.6+.4*Math.sin(VT.t*70)),L=D.L;LIGHT.keyC=[L.keyC[0]+b*.8,L.keyC[1]+b*1,L.keyC[2]+b*1.3];LIGHT.ambS=[L.ambS[0]+b*.25,L.ambS[1]+b*.32,L.ambS[2]+b*.45];}
 }
 /* ---------------- backdrops for cutscenes: no set, just light ----------------
-   {k:'burst'|'void'|'black'|'grad'|'stage-dark', c, c2} */
-const GLSL_VOID=`vec3 voidSky(vec3 d,vec4 B,float warp){vec3 q;
-  q=mix(vec3(.004,.008,.03),vec3(.01,.02,.09),fbm3(d*2.2+3.))+vec3(.10,.05,.32)*pow(fbm3(d*3.1+uTime*.02),3.)*3.+vec3(.02,.14,.28)*pow(fbm3(d*4.3+9.),4.)*4.;
-  for(int k=0;k<3;k++){float s=38.+float(k)*34.;vec3 g=d*s;vec3 i=floor(g);float h=h31(i+float(k)*7.);if(h>.93){vec3 f=fract(g)-.5-(vec3(h31(i+1.),h31(i+2.),h31(i+3.))-.5)*.5;float l=length(f);q+=mix(vec3(.6,.8,1.),vec3(1.,.8,.95),h31(i+5.))*smoothstep(.16,.0,l)*(1.2+2.*h31(i+8.))*(.6+.4*sin(uTime*2.+h*90.));}}
-  vec3 S=normalize(B.xyz);float m=dot(d,S),g=acos(clamp(m,-1.,1.)),R=B.w;float an2=atan(dot(d,normalize(cross(S,vec3(0.,1.,0.)))),d.y-S.y);float ring=exp(-abs(g-R)*60.),halo=exp(-max(g-R,0.)*7.)*step(R,g);float ar=.6+.4*vn2(vec2(an2*8.+uTime*1.3,g*10.));
-  q=mix(q,vec3(0.),smoothstep(R,R*.97,g));q+=vec3(.75,.9,1.)*ring*2.8*ar+vec3(.25,.5,1.)*halo*.42*(.5+.5*vn2(vec2(an2*30.,uTime*.5)));
-  float st=vn2(vec2(an2*60.,g*3.-uTime*2.4));q+=vec3(.6,.8,1.)*smoothstep(.8,1.,st)*smoothstep(R,R+.2,g)*.6*warp;return q;}
-`;
-const FS_BACK=`in vec2 vUV;out vec4 o;uniform mat4 uIV;uniform vec4 uP,uA,uB,uCt;${GLSL_NOISE}${GLSL_VOID}
+   {k:'burst'|'black'|'grad'|'stage-dark', c, c2} */
+const FS_BACK=`in vec2 vUV;out vec4 o;uniform mat4 uIV;uniform vec4 uP,uA,uB,uCt;${GLSL_NOISE}
 void main(){vec4 a=uIV*vec4(vUV*2.-1.,-1.,1.),b=uIV*vec4(vUV*2.-1.,1.,1.);vec3 d=normalize(b.xyz/b.w-a.xyz/a.w);vec2 c=(vUV-uCt.xy)*vec2(uCt.z,1.);float r=length(c),an=atan(c.y,c.x);vec3 q=uA.rgb;
  if(uP.x<.5){float n=vn2(vec2(an*9.,uTime*3.))*.6+vn2(vec2(an*23.,-uTime*5.))*.4;float ray=smoothstep(.45,.7,n);q=mix(uA.rgb,uB.rgb,ray*(.35+.65*smoothstep(.0,.7,r)))+uB.rgb*exp(-r*5.)*2.2;}
- else if(uP.x<1.5){ // the infinite void
-  q=voidSky(d,uB,uP.y);}
  else if(uP.x<2.5)q=uA.rgb;
  else{q=mix(uB.rgb,uA.rgb,smoothstep(-.12,.55,d.y));q+=uB.rgb*exp(-abs(d.y)*9.)*.6;}
  o=vec4(q*uP.z,1.);}`;
 function drawDim(c,a){if(!PG.back)PG.back=mkProg(VS_FS,FS_BACK);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendColor(0,0,0,a);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);const u=useProg(PG.back),q=lin(c);gl.uniform4f(u.uP,2,0,1,0);gl.uniform4f(u.uA,q[0],q[1],q[2],1);fsTri();gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.DEPTH_TEST);}
 function drawBack(b){if(typeof b==='string')b={k:b};if(b.k==='dim'){if(STG)stageDraw();return;}
-  if(!PG.back)PG.back=mkProg(VS_FS,FS_BACK);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.disable(gl.CULL_FACE);const u=useProg(PG.back);gl.uniformMatrix4fv(u.uIV,false,M4.inv(CAM3.vp));const k={burst:0,void:1,black:2,grad:3}[b.k]||0,A=lin(b.c||'#000000'),Bc=lin(b.c2||'#ffffff');gl.uniform4f(u.uP,k,b.warp===undefined?.6:b.warp,b.gain||1,0);gl.uniform4f(u.uA,A[0],A[1],A[2],1);
-  if(k===1){const s=b.dir||[0,.3,-1];gl.uniform4f(u.uB,s[0],s[1],s[2],b.r||.3);}else gl.uniform4f(u.uB,Bc[0],Bc[1],Bc[2],1);let cx=.5,cy=.5;if(b.at){const p=toScreen(b.at[0],b.at[1],b.at[2]||0);cx=p[0]/V.W;cy=1-p[1]/V.H;}gl.uniform4f(u.uCt,cx,cy,V.W/V.H,0);fsTri();gl.depthMask(true);
-  if(b.floor){gl.enable(gl.DEPTH_TEST);if(!PG.glass)PG.glass=mkProg(VS_GROUND,`in vec3 vW;out vec4 o;uniform vec4 uP,uA,uB,uV;${GLSL_NOISE}${GLSL_VOID}void main(){vec3 d=normalize(vW-uCam.xyz);float f=pow(1.-abs(d.y),5.);float r=length(vW.xz-uP.xy);float w=sin(r*.06-uTime*3.)*exp(-r*.004)*uP.w;vec3 c=uA.rgb+uB.rgb*f+uB.rgb*w*.1;if(uV.w>0.){vec3 rd=normalize(vec3(d.x+w*.02,-d.y+.01,d.z));c=uA.rgb+voidSky(rd,uV,uA.w)*(.2+.75*f)+vec3(.1,.2,.4)*w*.12;}o=vec4(c*uP.z,1.);}`);if(!drawBack.g){const g=new MeshB();g.v([-5000,0,5000],[0,1,0],[0,0,0],[1,0,0]);g.v([5000,0,5000],[0,1,0],[0,0,0],[1,0,0]);g.v([5000,0,-5000],[0,1,0],[0,0,0],[1,0,0]);g.v([-5000,0,-5000],[0,1,0],[0,0,0],[1,0,0]);g.t(0,1,2);g.t(0,2,3);drawBack.g=g.bake();}const q=useProg(PG.glass);gl.uniform4f(q.uP,b.at?b.at[0]:cam.x,0,b.gain||1,b.k==='grad'?.25:1);
+  if(!PG.back)PG.back=mkProg(VS_FS,FS_BACK);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.disable(gl.CULL_FACE);const u=useProg(PG.back);gl.uniformMatrix4fv(u.uIV,false,M4.inv(CAM3.vp));const k={burst:0,black:2,grad:3}[b.k]||0,A=lin(b.c||'#000000'),Bc=lin(b.c2||'#ffffff');gl.uniform4f(u.uP,k,b.warp===undefined?.6:b.warp,b.gain||1,0);gl.uniform4f(u.uA,A[0],A[1],A[2],1);
+  gl.uniform4f(u.uB,Bc[0],Bc[1],Bc[2],1);let cx=.5,cy=.5;if(b.at){const p=toScreen(b.at[0],b.at[1],b.at[2]||0);cx=p[0]/V.W;cy=1-p[1]/V.H;}gl.uniform4f(u.uCt,cx,cy,V.W/V.H,0);fsTri();gl.depthMask(true);
+  if(b.floor){gl.enable(gl.DEPTH_TEST);if(!PG.glass)PG.glass=mkProg(VS_GROUND,`in vec3 vW;out vec4 o;uniform vec4 uP,uA,uB;void main(){vec3 d=normalize(vW-uCam.xyz);float f=pow(1.-abs(d.y),5.);float r=length(vW.xz-uP.xy);float w=sin(r*.06-uTime*3.)*exp(-r*.004)*uP.w;vec3 c=uA.rgb+uB.rgb*f+uB.rgb*w*.1;o=vec4(c*uP.z,1.);}`);if(!drawBack.g){const g=new MeshB();g.v([-5000,0,5000],[0,1,0],[0,0,0],[1,0,0]);g.v([5000,0,5000],[0,1,0],[0,0,0],[1,0,0]);g.v([5000,0,-5000],[0,1,0],[0,0,0],[1,0,0]);g.v([-5000,0,-5000],[0,1,0],[0,0,0],[1,0,0]);g.t(0,1,2);g.t(0,2,3);drawBack.g=g.bake();}const q=useProg(PG.glass);gl.uniform4f(q.uP,b.at?b.at[0]:cam.x,0,b.gain||1,.25);
     // the floor meets the backdrop at the horizon without a seam
-    gl.uniform4f(q.uV,0,0,-1,0);if(b.k==='grad'){gl.uniform4f(q.uA,A[0]*.4,A[1]*.4,A[2]*.4,0);gl.uniform4f(q.uB,Bc[0]*1.5+A[0]*.1,Bc[1]*1.5+A[1]*.1,Bc[2]*1.5+A[2]*.1,0);}else{gl.uniform4f(q.uA,.004,.007,.02,b.warp===undefined?.6:b.warp);gl.uniform4f(q.uB,.125,.25,.5,0);if(k===1){const v=b.dir||[0,.3,-1];gl.uniform4f(q.uV,v[0],v[1],v[2],b.r||.3);}}drawMesh(drawBack.g);}
+    gl.uniform4f(q.uA,A[0]*.4,A[1]*.4,A[2]*.4,0);gl.uniform4f(q.uB,Bc[0]*1.5+A[0]*.1,Bc[1]*1.5+A[1]*.1,Bc[2]*1.5+A[2]*.1,0);drawMesh(drawBack.g);}
 }

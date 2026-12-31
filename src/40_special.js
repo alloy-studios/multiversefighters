@@ -3,7 +3,7 @@
    A limited fighter is playable while their event runs; clear their path
    before it ends and they stay for good. An unlockable fighter is earned
    by playing, and stays. Progress is kept in this browser.
-   Each special fighter registers itself (see the guest files):
+   Each special fighter registers itself (see 34_newyear.js):
      SPECIAL.id = {kind:'limited', from:'YYYY-MM-DD', to:'YYYY-MM-DD', keep:1}
      SPECIAL.id = {kind:'unlock', need:{type:'wins'|'ults'|'diff'|'path', n, id, text}}
    The account server checks saves against the same tables: when a special

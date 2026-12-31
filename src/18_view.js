@@ -54,7 +54,7 @@ function renderWorld(dt,actors,o){
     if(o.extra)o.extra('solid');
     // afterimages and auras: light only
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);
-    for(const f of actors){for(const g of f.ghosts){const u=g.t/(g.l||.26);if(u<1)drawChar(f.rig,'main',{mode:1,bones:ghostBones(f,g),acc:g.ui?lin('#a9c6ff'):accOf(f.ch),alpha:(g.ui?.75:.5)*(1-u)*(1-u)});}
+    for(const f of actors){for(const g of f.ghosts){const u=g.t/(g.l||.26);if(u<1)drawChar(f.rig,'main',{mode:1,bones:ghostBones(f,g),acc:accOf(f.ch),alpha:.5*(1-u)*(1-u)});}
       if(f.alpha>0&&(f.ch.aura||f.auraK>0))drawAura(f);}
     gl.disable(gl.BLEND);gl.depthMask(true);
     if(typeof fxDraw==='function')fxDraw();

@@ -6,7 +6,7 @@
    bright throws real light on the fighters and the ground.
    Positions are the fight's own (y down); z is depth, + toward us.
    ======================================================================= */
-const FK={glow:0,spark:1,smoke:2,ring:3,star:4,arc:5,rasen:6,blue:7,red:8,purple:9,ki:10,beam:11,flare:12,crack:13,sigil:14,flame:15,spiral:16,petal:17,shard:18,pillar:19,elec:20,splat:21,rain:22,dome:23,hex:24,crescent:25,quake:26,gate:27};
+const FK={glow:0,spark:1,smoke:2,ring:3,star:4,arc:5,purple:9,ki:10,beam:11,flare:12,crack:13,sigil:14,flame:15,spiral:16,petal:17,shard:18,pillar:19,elec:20,splat:21,rain:22,dome:23,hex:24,crescent:25,quake:26,gate:27};
 const VS_FX=`layout(location=0) in vec3 aC;layout(location=1) in vec3 aA;layout(location=2) in vec3 aB;layout(location=3) in vec4 c0;layout(location=4) in vec4 c1;layout(location=5) in vec4 aP;
 out vec2 q;out vec4 vA,vB,vP;out vec3 vW;void main(){vec2 k=vec2((gl_VertexID&1)*2-1,(gl_VertexID&2)-1);q=k;vA=c0;vB=c1;vP=aP;vW=aC+aA*k.x+aB*k.y;gl_Position=uVP*vec4(vW,1.);}`;
 const FS_FX=`in vec2 q;in vec4 vA,vB,vP;in vec3 vW;out vec4 o;${GLSL_NOISE}
@@ -20,14 +20,8 @@ void main(){int k=int(vP.x+.5);float t=vP.y,sd=vP.z,e=vP.w,r=length(q),an=atan(q
  else if(k==4){float n=0.;float m=floor(7.+e*6.);float s=an/(2.*PIi)*m+sd*7.;float f=abs(fract(s)-.5)*2.;float L=.45+.55*h11(floor(s)+sd*31.);float d=f/(.52*max(1.-r/L,0.)+.001);a=smoothstep(1.,.2,d)*step(r,L)+exp(-r*r*22.);c=mix(c,c2,smoothstep(.75,.1,d)+exp(-r*r*18.));}
  else if(k==5){ // a cut hanging in the air: sweeps in, burns out from the tail
   float sp=e;float u=(an+sp*.5)/sp;if(u<0.||u>1.)discard;float h=smoothstep(0.,.34,t);float b=smoothstep(.25,1.,t);float w2=.34*sin(u*PIi)*(1.-b*.7);float ro=.93,d=(ro-r)/max(w2,.001);float n=vn2(vec2(u*9.-T*2.+sd*5.,r*16.));a=step(0.,d)*smoothstep(1.,.0,d)*step(u,h+.02)*smoothstep(b-.15,b+.2,u*.7+n*.45);c=mix(c,c2,smoothstep(.42,.05,d));a*=1.15;}
- else if(k<=10&&k>=6){float z=sqrt(max(0.,1.-r*r*1.28));float in1=step(r,.884);vec3 n=vec3(q*1.13,z);float fr=1.-z;
-  if(k==6){float s=0.;for(int i=0;i<4;i++){float f=float(i);vec3 m=n;m.xy*=rt(f*1.1+sd);m.yz*=rt(f*.9+T*(.7+f*.3));float la=m.y;float lo=atan(m.z,m.x);float w3=smoothstep(.16,.0,abs(fract(la*(2.2+f)+lo*.5/PIi+T*(2.6+f*.7))-.5)-.02);s+=w3*(.5+.5*sin(lo*3.+f*2.));}
-   a=in1*(.42+s*.42)+pow(fr,3.)*in1*1.3+exp(-r*r*3.)*.55;c=mix(c,c2,clamp(s*.4+exp(-r*r*7.)*1.4+pow(fr,5.)*in1,0.,1.));a+=smoothstep(1.,.8,r)*.18*(1.-in1);}
-  else if(k==7){ // everything falls in
-   float sp=an+4.5*pow(max(1.-r,0.),.8)*2.+T*5.;float st=vn2(vec2(sp*2.2+sd,r*7.+T*6.));float ring=exp(-pow((r-.40)*15.,2.));float hole=smoothstep(.345,.30,r);
-   a=smoothstep(1.,.3,r)*smoothstep(.45,.85,st)*.9+ring*1.6+exp(-pow((r-.4)*4.2,2.))*.4;c=mix(c,c2,clamp(ring+smoothstep(.8,1.,st)*.6,0.,1.));float disk=exp(-pow(q.y*rt(.4)[0][0]*7.+q.x*1.6,2.))*smoothstep(.95,.42,r)*(1.-hole);a+=disk*.9;c=mix(c,c2,disk*.6);o=vec4(c*a*vA.a*(1.-hole),max(hole,smoothstep(.75,.3,r)*.55)*vA.a);return;}
-  else if(k==8){float p=0.;for(int i=0;i<3;i++){float f=fract(T*2.6+float(i)/3.);p+=exp(-pow((r-f*.95)*13.,2.))*(1.-f);}float n2=vn2(vec2(an*4.+T*7.,r*5.-T*9.));a=exp(-r*r*7.)*1.5+p*.8*(.6+n2*.6)+exp(-r*r*30.)*2.;c=mix(c,c2,clamp(exp(-r*r*16.)*1.5,0.,1.));}
-  else if(k==9){float s1=vn3(n*2.4+vec3(T*1.3,sd,-T)),s2=vn3(n*4.6+vec3(-T*1.7,T,sd));float ar=smoothstep(.06,.0,abs(s1-.5))+smoothstep(.045,.0,abs(s2-.5));a=in1*(.55+ar*.75)+exp(-r*r*2.6)*.6+pow(fr,3.)*in1;vec3 br=mix(vec3(.12,.3,2.2),vec3(2.4,.12,.3),smoothstep(-.5,.5,n.x*cos(T*1.4)+n.y*sin(T*1.4)));c=mix(mix(c,br,.45*in1),c2,clamp(ar*.55+exp(-r*r*9.)*1.2,0.,1.));}
+ else if(k<=10&&k>=9){float z=sqrt(max(0.,1.-r*r*1.28));float in1=step(r,.884);vec3 n=vec3(q*1.13,z);float fr=1.-z;
+  if(k==9){float s1=vn3(n*2.4+vec3(T*1.3,sd,-T)),s2=vn3(n*4.6+vec3(-T*1.7,T,sd));float ar=smoothstep(.06,.0,abs(s1-.5))+smoothstep(.045,.0,abs(s2-.5));a=in1*(.55+ar*.75)+exp(-r*r*2.6)*.6+pow(fr,3.)*in1;vec3 br=mix(vec3(.12,.3,2.2),vec3(2.4,.12,.3),smoothstep(-.5,.5,n.x*cos(T*1.4)+n.y*sin(T*1.4)));c=mix(mix(c,br,.45*in1),c2,clamp(ar*.55+exp(-r*r*9.)*1.2,0.,1.));}
   else{float p=0.;for(int i=0;i<3;i++){float f=1.-fract(T*2.1+float(i)/3.);p+=exp(-pow((r-f*.98)*12.,2.))*(1.-f)*.9;}float s1=vn3(vec3(q*3.,T*4.+sd));a=exp(-r*r*5.)*1.5+p*.7+smoothstep(.62,.5,r)*(.6+.4*s1);c=mix(c,c2,clamp(smoothstep(.55,.2,r)*1.2,0.,1.));}}
  else if(k==11){ // a beam: x along it (-1 muzzle, 1 head), y across
   float u=q.x*.5+.5;float n=vn2(vec2(u*e*2.2-T*13.,q.y*3.+sd)),n2=vn2(vec2(u*e*5.-T*24.,q.y*7.+4.));float cap=smoothstep(0.,.035,u)*mix(1.,smoothstep(1.,.97,u),t);float y=abs(q.y)*(1.+(n-.5)*.28);a=(smoothstep(.95,.25,y)*.55+smoothstep(.62,.42,y)*.9)*cap*(.8+.4*n2);c=mix(c,c2,smoothstep(.44,.2,y)*.95+smoothstep(.6,.9,n2)*.3);}
@@ -109,8 +103,6 @@ function skyBolt(x,z){const p=[];let px=x;for(let i=0;i<=16;i++){p.push([px,-150
 /* ---------------- ready-made hits ---------------- */
 function hitFX(x,y,dir,col,pow,kind){
   const big=pow>1;
-  if(kind==='rasen'){sparks(x,y,big?18:6,'#bfe8ff',big?760:380,undefined,0,big?3:2,.25);fx('star',{x,y,s:[12,big?100:46],c:'#7fd0ff',l:.14,push:40,k:2.4});if(big){ring(x,y,'#7fd0ff',14,180,.34,8);ring(x,y,'#ffffff',8,90,.22,5);}flashLight(x,y,'#7fd0ff',260,2.5,.12);return;}
-  if(kind==='blue'){ring(x,y,'#9cc4ff',56,6,.16,5);sparks(x,y,big?12:6,'#bcd8ff',420,undefined,0,2.4,.25);flashLight(x,y,'#3a78ff',260,2.5,.12);return;}
   burstFX(x,y,dir,col,pow);sparks(x,y,big?26:13,col,big?1000:680,dir>0?0:PI,1.15,big?4:3,.42);
   if(kind==='slash'){const an=(dir>0?-.75:-PI+.75)+rnd(.4,-.4);slashLine(x,y,an,big?190:130,col,.2,big?9:6);if(big)slashLine(x,y,an+rnd(1,.6),110,'#ffffff',.14,5);}
   else if(kind==='pierce'){slashLine(x,y,dir>0?0:PI,big?210:150,col,.18,6);ring(x,y,col,6,54,.2,5);}
