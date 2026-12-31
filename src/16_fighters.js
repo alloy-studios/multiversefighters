@@ -1,6 +1,6 @@
 
 /* =======================================================================
-   THE TWELVE — each fighter's build, clothes, hair, face and weapon.
+   THE FIGHTERS — each fighter's build, clothes, hair, face and weapon.
    Weapons are built along +x with their edge down (-y); they ride bones
    35 (near hand) and 36 (far hand).
    ======================================================================= */
@@ -32,7 +32,7 @@ DEF.ashen=ch=>{Object.assign(ch,{two:[-21,-9],tilt:.26});
   spikes(s,[[[2,178,3],[.12,1,.35],15,3.6,{bend:[-.6,0,.2]}],[[2,178,-3],[.12,1,-.4],15,3.6,{bend:[-.6,0,-.2]}],[[-3,178,0],[-.45,1,0],18,4.2],[[-5,175,6],[-.6,.6,.6],17,3.8],[[-5,175,-6],[-.6,.6,-.6],17,3.8],[[-9,170,3],[-1,.15,.3],20,4,{bend:[0,-.7,0]}],[[-9,170,-3],[-1,.15,-.3],20,4,{bend:[0,-.7,0]}],
     [[-9,164,4],[-.8,-.5,.3],24,3.8,{bend:[.2,-.8,0]}],[[-9,164,-4],[-.8,-.5,-.3],24,3.8,{bend:[.2,-.8,0]}],[[-9,160,0],[-.7,-.8,0],28,4,{bend:[.1,-.6,0]}]],'#d9d3cd',{tip:'#8a1a22'});
   for(const[a,t0,t1,h,w]of[[.12,.25,1.02,12,2.6],[-.3,.25,1.0,15,2.8],[.55,.25,1.1,14,2.8],[-.75,.25,1.1,15,2.8],[1.05,.3,1.25,17,2.8],[-1.2,.3,1.25,17,2.8],[1.55,.35,1.35,20,3],[-1.65,.35,1.35,20,3],[2.1,.35,1.3,22,3.2],[-2.2,.35,1.3,22,3.2]])s.lock(a,t0,t1,h,w,'#dcd6d0',{tip:'#7c1a22',out:.4});
-  s.cloth.push({ring:ringOf(0,104,11.5,14.5,.75,TAU-.75,13,{out:.42}),n:8,len:(i,c)=>58+hash(i*3.3)*14,col:coat,col2:'#120d12',lining:red,stiff:.03,rag:.55,flare:.75,grav:760},
+  s.cloth.push({ring:ringOf(0,104,11.5,14.5,.75,TAU-.75,13,{out:.42}),n:8,len:(i,c)=>58+hash(i*3.3)*14,col:coat,col2:'#120d12',lining:red,stiff:.1,rag:.55,flare:.75,grav:860},
     {b:0,p:[10,104,8],dir:[.3,-1,.2],n:7,len:44,r:[2.2,2.6],flat:1,col:'#7c1420',col2:'#4a0a12',side:[0,0,1]},{b:0,p:[10,104,5],dir:[.3,-1,0],n:6,len:36,r:[2,2.4],flat:1,col:'#7c1420',col2:'#4a0a12',side:[0,0,1]});
   // the odachi: longer than he is wide, its edge still hot
   const bl=[];for(let i=0;i<=12;i++){const t=i/12;bl.push([4+t*101,6*t*t-.3,2.5*(1-t*.12)*(t>.93?(1-t)/.07*.9+.08:1),.62*(1-t*.3)]);}
@@ -129,7 +129,7 @@ DEF.morrow=ch=>{Object.assign(ch,{yaw0:.5,tilt:.12});
   // the hat
   s.solid(GEO.lathe([[0,-.6],[9,-1],[17,-2.6],[24,-1.2],[25.4,-.2],[24,.4],[16,-.8],[10.6,1]],30),M4.trs(-1.6,172.6,0,0,0,.14),(p)=>vc(dk),4,{g:.12});
   s.solid(GEO.tube([[-1,172,0,11,10.4],[-2.4,178,0,9.4,9],[-5,186,0,6.8,6.4],[-9.5,194,1,4.4,4.1],[-16,199,2,2.6,2.4],[-23,199.5,2.4,1.2,1.1],[-27,197,2.4,.15,.15]],14,{up:[0,0,1]}),null,v,4,{g:.1});s.solid(GEO.lathe([[10.9,0],[11.4,1],[10.6,4],[10,4]],22),M4.trs(-1.2,173.4,0,0,0,.14),pu,4,{e:.2,g:.4});s.solid(GEO.box(1.6,5.4,5.4,.6),M4.trs(9.6,177.6,0,0,0,.2),'#e8c45a',4,{g:.9});
-  s.cloth.push({ring:ringOf(0,99,11.4,13.4,0,TAU*21/22,22,{out:.7}),close:1,n:9,len:(i)=>80,col:v,col2:dk,lining:'#6a2a9a',trim:pu,te:.25,stiff:.05,grav:760,flare:3,hr:3.4},
+  s.cloth.push({ring:ringOf(0,99,11.4,13.4,0,TAU*21/22,22,{out:.7}),close:1,n:9,len:(i)=>80,col:v,col2:dk,lining:'#6a2a9a',trim:pu,te:.25,stiff:.2,grav:900,flare:3,hr:3.4,lim:.72},
     {b:4,p:[-8,166,3],dir:[-.5,-1,.1],n:10,len:62,r:[4.6,.6],bulge:1.6,sq:.6,col:'#ece4f8',col2:'#a883d0',stiff:.03,mat:[1,.5,1,0]},{b:4,p:[-8,166,-3],dir:[-.5,-1,-.1],n:10,len:66,r:[4.6,.6],bulge:1.6,sq:.6,col:'#e4daf4',col2:'#a883d0',stiff:.03,mat:[1,.5,1,0]},{b:4,p:[-9.5,165,0],dir:[-.8,-1,0],n:10,len:58,r:[4.8,.7],bulge:1.5,sq:.6,col:'#dcd0ee',col2:'#9a74c4',stiff:.03,mat:[1,.5,1,0]});
   // the staff
   s.solid(GEO.tube([[-44,1,0,.4],[-38,0,0,1.5],[-10,.6,0,1.5],[30,-.4,0,1.45],[70,.7,0,1.6],[92,0,0,2],[100,2,0,1.9]],8),null,p=>vc((Math.floor(p[0]*.09)&1)?'#4a3424':'#5c4230'),35,{g:.2});
@@ -151,8 +151,8 @@ DEF.grim=ch=>{Object.assign(ch,{two:[-36,16],tilt:.24,yaw0:.5});
   // spine and lantern charms at the belt
   for(let i=0;i<4;i++)s.solid(GEO.sphere(2.6-i*.25,7,3,2.4),M4.trs(11.6,98-i*6.2,8-i*.4),bone,0,{g:.2});s.solid(GEO.lathe([[0,-4],[2.6,-3.6],[3,0],[2.6,3.6],[0,4.4]],8),M4.trs(9.5,88,-10),vc(gr,.9),0,{line:.6});
   s.paint.face=(g)=>{g.strokeStyle='#4a4636';g.lineWidth=.3;g.beginPath();g.moveTo(-3.6,18.4);g.lineTo(3.6,18.4);g.stroke();for(let i=-3;i<=3;i++){g.beginPath();g.moveTo(i*1.05,17.1);g.lineTo(i*1.05,19.8);g.stroke();}g.lineWidth=.2;g.beginPath();g.moveTo(2,1);g.lineTo(3.4,4.4);g.lineTo(2.6,6);g.lineTo(4.6,8);g.stroke();};
-  s.cloth.push({ring:ringOf(2,146,12.5,20,PI*.42,PI*1.58,15,{out:.4,cx:-1.5}),n:12,len:(i,c)=>104+Math.sin(i/(c-1)*PI)*16+hash(i*2.7)*12,col:rb,col2:'#0a100d',lining:'#0e2a16',stiff:.02,rag:.8,flare:1.2,grav:720,wind:1.5,hr:6},
-    {ring:ringOf(0,100,13,15.5,0,TAU*17/18,18,{out:.6}),close:1,n:8,len:(i)=>72+hash(i*5.1)*13,col:'#1b2620',col2:'#0a100d',lining:'#070c09',stiff:.035,rag:.7,flare:2.4,grav:760,hr:3});
+  s.cloth.push({ring:ringOf(2,146,12.5,20,PI*.42,PI*1.58,15,{out:.4,cx:-1.5}),n:12,len:(i,c)=>104+Math.sin(i/(c-1)*PI)*16+hash(i*2.7)*12,col:rb,col2:'#0a100d',lining:'#0e2a16',stiff:.06,rag:.8,flare:1.2,grav:820,wind:1.5,hr:6},
+    {ring:ringOf(0,100,13,15.5,0,TAU*17/18,18,{out:.6}),close:1,n:8,len:(i)=>72+hash(i*5.1)*13,col:'#1b2620',col2:'#0a100d',lining:'#070c09',stiff:.16,rag:.7,flare:2.4,grav:900,hr:3});
   // the scythe: the blade hangs back and down from the head of the shaft
   s.shaft(35,-56,80,1.55,'#3a332a','#554b3c',11);s.solid(GEO.lathe([[1.6,0],[1.9,2],[.1,8]],7),M4.trs(-55,0,0,0,0,PI/2),'#8a9a90',35,{g:.9});
   const cb=[];for(let i=0;i<=14;i++){const t=i/14,a=lerp(.32,2.02,t),rr=66;cb.push([76-6+Math.cos(a)*18-(1-Math.cos(t*1.5))*62,-Math.sin(t*PI*.52)*62+3,lerp(5.4,.2,Math.pow(t,1.35)),.8*(1-t*.7)]);}
@@ -189,7 +189,7 @@ DEF.rin=ch=>{Object.assign(ch,{two:[-36,30],tilt:.12});
   s.skinHead(sk);s.skinArms(sk,8,34);s.hands(sk,{sc:.84});s.layer([...s.thigh,...s.pelvis],sk,{h:1.25,g:.08,bw:s.thigh,mod:(d,x,y)=>Math.max(d,56-y,y-95)});
   s.cut([...s.trunk,...s.uarm],wh,{off:.8,y0:90,slv:8,fold:.12,neck:154,nr:5.2});s.layer(s.torso,ro,{off:1.7,h:1.2,g:.2,mod:(d,x,y,z)=>Math.max(d,101-y,y-127-Math.abs(z)*.2)});s.layer(s.ribs,pk,{off:1.7,h:1.15,g:.4,bw:s.torso,mod:(d,x,y,z)=>{const e=Math.abs(z)-(152-y)*.36-1;return Math.max(d,e,-e-2.2,126-y,y-151,-x);}});
   // dark shorts to mid-thigh, under the skirt
-  s.layer([...s.pelvis,...s.thigh],'#4a1230',{off:1.5,h:1.15,g:.15,bw:[...s.pelvis,...s.thigh],mod:(d,x,y)=>Math.max(d,76-y,y-103)});
+  s.layer([...s.pelvis,...s.thigh],'#4a1230',{off:.7,h:1.15,g:.15,bw:[...s.pelvis,...s.thigh],mod:(d,x,y)=>Math.max(d,76-y,y-103)});
   s.layer([cone(3,[-1.4,149,0],[-.6,154.6,0],6.6,5.9,{k:2})],wh,{h:.95,bw:s.neck});s.belt(pk,103,3,{off:2.4,g:.5});s.solid(GEO.lathe([[0,-1],[3,-1],[3.4,0],[0,1]],6,1),M4.trs(11.6,103,0,0,0,-PI/2),'#ffd46a',0,{g:1});
   // sleeves that start at the elbow
   s.layer(s.farm,wh,{off:.9,h:1.25,bw:s.farm,mod:(d,x,y,z)=>{const u=s.armU(y,z);return Math.max(d-Math.max(0,(u-33)*.2),31-u,u-55);}});s.layer(s.farm,pk,{off:1.2,h:1.05,bw:s.farm,line:.5,mod:(d,x,y,z)=>{const u=s.armU(y,z);return Math.max(d-Math.max(0,(u-33)*.2),52.8-u,u-55.4);}});
@@ -201,7 +201,7 @@ DEF.rin=ch=>{Object.assign(ch,{two:[-36,30],tilt:.12});
   s.spike(s.H(1,179.5,1),[.5,.8,.2],8,1.1,'#ff78c4',{bend:[.3,-1.2,0]});
   for(const q of[1,-1]){s.solid(GEO.sphere(3.4,8),M4.trs(-5.5,174,q*9.6),ro,4,{g:.5});for(let i=0;i<5;i++){const a=i/5*TAU;s.solid(GEO.sphere(1.7,6,1.7,.7),M4.trs(-3.6+Math.cos(a)*2.3,175+Math.sin(a)*2.3,q*11.4),i%2?'#ffd9ee':'#ffffff',4,{line:.4});}
     s.cloth.push({b:4,p:[-7,174,q*10.4],dir:[-.45,-.5,q*.75],n:11,len:68,r:[3.4,.5],bulge:2,sq:.72,col:'#ff78c4',col2:'#ffc4e8',curl:.7,stiff:.035,grav:820,mat:[1,.6,1,0]});}
-  s.cloth.push({ring:ringOf(0,101,10.4,12.4,0,TAU*17/18,18,{out:1.1}),close:1,n:4,len:25,col:pk,col2:ro,lining:'#a8286a',trim:wh,stiff:.34,grav:980,wind:.4,flare:.8},{b:0,p:[-10.6,103,3],dir:[-.6,-1,.3],n:8,len:46,r:[2.6,3.4],flat:1,col:ro,col2:pk,wind:1.6},{b:0,p:[-10.6,103,-3],dir:[-.6,-1,-.3],n:8,len:46,r:[2.6,3.4],flat:1,col:ro,col2:pk,wind:1.6});
+  s.cloth.push({ring:ringOf(0,101,11.2,13.4,0,TAU*17/18,18,{out:.9}),close:1,n:4,len:25,col:pk,col2:ro,lining:'#a8286a',trim:wh,stiff:.3,grav:980,wind:.4,flare:1.5,lim:.78,carry:.9,hr:2.8},{b:0,p:[-10.6,103,3],dir:[-.6,-1,.3],n:8,len:46,r:[2.6,3.4],flat:1,col:ro,col2:pk,wind:1.6},{b:0,p:[-10.6,103,-3],dir:[-.6,-1,-.3],n:8,len:46,r:[2.6,3.4],flat:1,col:ro,col2:pk,wind:1.6});
   // the spear, a petal for a blade
   s.shaft(35,-40,96,1.2,'#8e2458','#c0407e',17,{g:.4});s.shaft(35,96,112,1.45,'#ffd46a','#e8b84a',4,{g:.9});s.shaft(35,-48,-40,1.4,'#ffd46a','#e8b84a',4,{g:.9});s.solid(GEO.blade([[112,0,1.4,1],[117,0,4.6,1.1],[124,0,4,1],[134,0,2.2,.7],[145,0,.1,.1]]),null,'#e6e2ec',35,{g:1});s.solid(GEO.blade([[114,0,.8,1.35],[126,0,.9,1.3],[141,0,.1,.3]]),null,vc(pk,.95),35,{line:0});
   s.solid(GEO.lathe([[1.4,-3],[3,0],[1.4,3]],8),M4.trs(111,0,0,0,0,-PI/2),'#ffd46a',35,{g:1});s.solid(GEO.lathe([[1.3,0],[2.4,3],[.1,9]],7),M4.trs(-47,0,0,0,0,PI/2),'#ffd46a',35,{g:1});
@@ -272,4 +272,73 @@ DEF.naruto=ch=>{Object.assign(ch,{tilt:0,yaw0:.36});
   s.solid(GEO.tube([[12.1,168.6,1.6,.3],[12.4,170,.2,.3],[12.2,168.9,-1.5,.3],[12.3,167.4,-.4,.3],[12.4,168.3,.6,.25]],5),null,'#3a4254',4,{line:0});
   s.crown([[1.14,-1.35,1.35,7,12,3.6,.62,{fwd:.15,up:.1}],[1.15,1.6,4.68,8,13.5,3.8,.75,{up:.1}],[.72,-1.4,1.4,5,16.5,4.3,.7,{up:.2}],[.74,1.8,4.48,5,17,4.4,.72,{up:.2}],[.22,0,4.2,3,17.5,4.5,.7,{up:.5}],[1.72,1.5,2.5,4,10,2.8,.75,{up:-.35}],[1.72,3.78,4.78,4,10,2.8,.75,{up:-.35}],[1.95,2.6,3.68,4,11,3,.7,{up:-.5}],[1.7,1.12,1.3,2,8.5,2.1,.45,{up:-1.5}],[1.7,-1.3,-1.12,2,8.5,2.1,.45,{up:-1.5}]],'#ffcf38',{tip:'#fff0a0',g:.4,flat:.66,pw:.85,wild:.5});
   s.cloth.push({b:4,p:[-10.8,166.4,1.6],dir:[-1,-.35,.2],n:9,len:42,r:[1.9,2.2],flat:1,col:'#1d2a55',col2:'#2c3f7c',wind:2.6,grav:420,side:[0,1,0]},{b:4,p:[-10.8,166.4,-1.6],dir:[-1,-.45,-.2],n:9,len:36,r:[1.9,2.2],flat:1,col:'#1d2a55',col2:'#2c3f7c',wind:2.6,grav:420,side:[0,1,0]});
+  return s;};
+
+/* ---------------- SALVO: a firework-maker who tests everything herself ---------------- */
+DEF.salvo=ch=>{Object.assign(ch,{tilt:0,yaw0:.4});
+  const s=new Sculpt(ch,{fem:1,ms:.75,sw:.96,waist:.84,hip:1,arm:.94,leg:.98,bust:.95,jaw:.92}),sk='#b87a54',ink='#1f2440',plum='#43304f',lime='#d4ff3c',lea='#7a4b2c',paper=['#ff5a4e','#3fd6c4','#ffd24a','#8f7bff','#ff9a3c'];
+  s.skinHead(sk);s.skinArms(sk,16,46);s.hands(lea,{sc:1.12,g:.3});
+  // sleeveless work jacket, collar up, hem at the hips; baggy trousers into heavy boots
+  s.cut([...s.trunk,...s.uarm],ink,{off:1.9,y0:92,slv:12,fold:.45,neck:152,nr:7.4,pid:2});
+  s.layer([cone(3,[-2,148,0],[-1.4,155,0],8.6,9.6,{k:2})],ink,{h:1.05,bw:[s.neck[0],s.ribs[0]],soft:6,mod:(d,x,y,z)=>Math.max(Math.abs(d+.9)-1,147-y,y-155+Math.max(0,x)*.55)});
+  s.layer([...s.trunk],lime,{off:2.5,h:1.1,bw:s.trunk,mod:(d,x,y)=>Math.max(d,Math.abs(y-93.2)-1)});
+  s.cut([...s.pelvis,...s.thigh,...s.shin],plum,{off:2,y0:24,y1:97,fold:.8,puff:(x,y)=>y<86&&y>28?Math.sin((86-y)/58*PI)*2.6:0});
+  s.boots(lea,{top:30,sole:'#2a1c16',g:.3,off:1.7,cuff:4});
+  // long gauntlets with a striker plate
+  s.layer(s.farm,lea,{off:1.7,h:1.1,g:.25,mod:(d,x,y,z)=>{const u=s.armU(y,z);return Math.max(d-(u<44?.8:0),40-u,u-59.5);}});
+  s.belt('#2b1d18',98,5.4,{off:3,g:.4});s.solid(GEO.box(2.4,5.4,6,.8),M4.trs(12.4,98,0),'#d9b25a',0,{g:.9});
+  // a bandolier of paper rockets, shoulder to hip
+  s.layer(s.torso,lea,{off:3,h:1.15,g:.3,bw:s.torso,mod:(d,x,y,z)=>Math.max(d,Math.abs((y-124)*.72-z)-2.2,104-y,y-148)});
+  for(let i=0;i<5;i++){const y=112+i*6.6,z=(y-124)*.72,c=paper[i];s.solid(GEO.tube([[0,-5,0,1.9],[0,4,0,1.9]],8),M4.trs(13.2-Math.abs(i-2)*.7,y,z,0,0,-.12),c,2,{g:.25});s.solid(GEO.lathe([[2.2,0],[.1,4]],8),M4.trs(13.6-Math.abs(i-2)*.7,y+4,z,0,0,-.12),'#f4ead2',2,{g:.2});}
+  // the mortar on her back
+  s.solid(GEO.lathe([[0,0],[5.4,0],[5.8,3],[5.2,5],[5.2,34],[6.4,36],[6.4,39],[4.4,39],[4.2,30],[0,29]],14),M4.trs(-17,110,-8,.42,0,.16),'#4c5268',2,{g:.75});
+  for(const y of[8,28])s.solid(GEO.lathe([[5.4,0],[6.2,.6],[6.2,2.4],[5.4,3]],14),M4.mul(M4.trs(-17,110,-8,.42,0,.16),M4.trs(0,y,0)),lime,2,{g:.5});
+  s.paint.torso=(g,side)=>{g.strokeStyle=lime;g.lineWidth=.45;if(side==='front'){g.beginPath();g.moveTo(1.4,8);g.lineTo(1.4,48);g.stroke();g.fillStyle='#d9b25a';for(const y of[16,24,32,40]){g.beginPath();g.arc(3,y,.7,0,TAU);g.fill();}}
+    else{g.lineWidth=.8;for(let i=0;i<10;i++){const a=i/10*TAU;g.beginPath();g.moveTo(Math.cos(a)*2.4,27+Math.sin(a)*2.4);g.lineTo(Math.cos(a)*(i%2?6:8.6),27+Math.sin(a)*(i%2?6:8.6));g.stroke();}}};
+  s.paint.face=faceKit({fem:1,iris:'#7a9a1c',iris2:'#e6ff8a',ew:2.55,eh:1.85,ang:.1,by:3.3,bang:-.1,bt:.72,brow:'#16303a',line:'#8a4e34',smile:.5,mouth:'#7a3428',over(g){g.fillStyle='rgba(30,24,30,.5)';g.beginPath();g.ellipse(6.4,14.6,1.7,.7,-.4,0,TAU);g.fill();g.fillStyle='#f2e2d0';g.fillRect(-7.6,13.4,3,1.05);}});
+  // hair: swept back off the brow into one thick braid, and the end of it is lit
+  s.cap('#17404a',{line:170,side:-1.7,off:1.7,nape:155});
+  for(const[az,t0,t1,h,r]of[[.75,.35,1.25,5,2.6],[-.75,.35,1.25,5,2.6],[.2,.3,1.02,3,2.4],[-.35,.3,1.05,3.4,2.4],[1.5,.4,1.75,8,2.9],[-1.5,.4,1.75,8,2.9]])s.lock(az,t0,t1,h,r,'#1d5560',{tip:'#2f8088',g:.45,flat:.5,out:.3});
+  for(const[az,t0,t1,h,r]of[[PI,.1,1.5,5,3.4],[2.45,.15,1.55,5,3.3],[-2.45,.15,1.55,5,3.3],[1.95,.2,1.7,6,3.1],[-1.95,.2,1.7,6,3.1]])s.lock(az,t0,t1,h,r,'#1d5560',{tip:'#2f8088',g:.45,flat:.5,out:-.1});
+  // goggles pushed up on the brow
+  s.layer(s.head,'#2b1d18',{off:2.3,h:.8,bone:4,g:.2,mod:(d,x,y,z)=>Math.max(d,Math.abs(y-(172.6-Math.max(0,-x)*.2))-1.5)});
+  for(const q of[1,-1]){s.solid(GEO.lathe([[0,-1],[4.6,-1],[5,.4],[4.4,2.2],[3.6,2.4],[3.5,1]],14),M4.trs(10.6,173.6,q*4.9,0,q*-.2,-PI/2+.3),'#c98f3c',4,{g:.9});s.solid(GEO.sphere(3.5,10,1.1,3.5),M4.trs(11.6,173.9,q*5,0,q*-.2,-PI/2+.3),vc(lime,.35),4,{line:0,g:1});}
+  s.cloth.push({b:4,p:[-10.4,158,0],dir:[-.75,-1,.15],n:20,len:64,r:[5.4,3.2],knots:7,sq:.85,col:'#1d5560',col2:'#2f8088',grav:900,drag:.94,wind:.5,mat:[1,.45,1,0],lit:'#d4ff3c'});s.solid(GEO.sphere(4.2,9,2.2,4.2),M4.trs(-11,158.6,0,0,0,.8),'#ff5a4e',4,{g:.4});
+  // scarf ends, and half an apron that has seen some fires
+  s.cloth.push({b:3,p:[-8,150,3],dir:[-1,-.5,.3],n:8,len:40,r:[2.2,2.8],flat:1,col:'#ff5a4e',col2:'#ffb84a',wind:1.6,grav:560},{b:3,p:[-8,150,-3],dir:[-1,-.7,-.3],n:7,len:32,r:[2.2,2.8],flat:1,col:'#ff5a4e',col2:'#ffb84a',wind:1.6,grav:560},
+    {ring:ringOf(0,97,12.4,14.6,PI*.55,PI*1.45,9,{out:.4}),n:6,len:i=>30+hash(i*3.9)*4,col:lea,col2:'#3c2418',lining:'#3c2418',trim:lime,stiff:.16,rag:.35,flare:.8,grav:940});
+  return s;};
+
+/* ---------------- KNELL: a night-watchman, and the bell that was too heavy for the tower ---------------- */
+DEF.knell=ch=>{Object.assign(ch,{two:[-34,26],yaw0:.4,tilt:-.18,wide:8});
+  const s=new Sculpt(ch,{ms:1.05,sw:1.14,waist:1.08,arm:1.05,leg:1,jaw:1.08}),sk='#7a4e3a',coat='#262a58',dk='#15172e',br='#b9853c',brd='#7a5222',pale='#dfe2f4',gl='#8f86ff';
+  s.skinHead(sk);s.hands('#1a1b2c',{sc:1.12,g:.35});
+  s.cut([...s.trunk,...s.uarm,...s.farm],coat,{off:2.2,y0:94,slv:55,fold:.45,neck:153,nr:7.2,pid:2});
+  s.cut([...s.pelvis,...s.thigh,...s.shin],dk,{off:1.7,y0:18,y1:97,fold:.5});s.boots('#1c1a26',{top:36,sole:'#0d0c12',g:.5,off:1.7,cuff:5});
+  s.layer([...s.uarm,...s.farm],br,{off:2.9,h:1.1,g:.7,mod:(d,x,y,z)=>{const u=s.armU(y,z);return Math.max(d,Math.abs(u-53)-1.6);}});
+  // a short shoulder mantle, brass-edged, and a collar that keeps the wind off
+  const man=[ball(2,[-1.5,141,0],[15.4,15,29.5],{k:6})];
+  s.layer(man,coat,{h:1.35,g:.1,bw:[...s.ribs,s.uarm[0],s.uarm[3]],soft:9,mod:(d,x,y,z)=>Math.max(Math.abs(d+.5)-1.2,134-y+Math.abs(z)*.16-Math.max(0,-x)*.25,Math.hypot(x+1,z)<7.4?9:-9)});
+  s.layer(man,br,{off:.5,h:1.1,g:.8,bw:[...s.ribs,s.uarm[0],s.uarm[3]],soft:9,mod:(d,x,y,z)=>{const e=134-y+Math.abs(z)*.16-Math.max(0,-x)*.25;return Math.max(Math.abs(d+.5)-1.4,e,-e-1.7);}});
+  s.layer([cone(3,[-2.4,147,0],[-1.8,157.5,0],9,10.6,{k:2})],coat,{h:1.05,bw:[s.neck[0],s.ribs[0]],soft:6,mod:(d,x,y,z)=>Math.max(Math.abs(d+.9)-1,147-y,y-158+Math.max(0,x)*.7)});
+  s.belt('#2c1d14',99,6,{off:3.4,g:.4});s.solid(GEO.lathe([[0,-.8],[4.4,-.8],[4.8,0],[3.8,1],[0,1.2]],16),M4.trs(14.6,99,0,0,0,-PI/2),br,0,{g:.95});
+  // hour-glass and keys at the hip, a watch lantern at the other
+  s.solid(GEO.lathe([[0,-6],[3,-6],[3,-5],[.7,0],[3,5],[3,6],[0,6]],10),M4.trs(8,88,13.4,0,0,.1),pale,0,{g:.9});
+  s.solid(GEO.lathe([[0,-6],[3.6,-6],[3.6,-4.6],[3,-4.4],[3,4],[3.8,4.6],[1.2,7.4],[0,7.6]],8),M4.trs(4,86,-16.4),brd,0,{g:.8});s.solid(GEO.sphere(2.5,8,3.4,2.5),M4.trs(4,85.8,-16.4),vc('#ffd890',1),0,{line:0});
+  s.paint.torso=(g,side)=>{if(side!=='front')return;g.fillStyle='#d8a850';for(const q of[1,-1])for(const y of[22,30,38]){g.beginPath();g.arc(q*4.6,y,.95,0,TAU);g.fill();}g.strokeStyle='#8a86d8';g.lineWidth=.4;g.beginPath();g.moveTo(0,14);g.lineTo(0,48);g.stroke();};
+  s.paint.face=faceKit({iris:'#5a54c8',iris2:'#d4d0ff',ew:2.35,eh:1.25,ang:-.02,by:3.1,bang:.1,bt:1.15,brow:'#e4e6f2',line:'#4a2a20',smile:-.1,mouth:'#4a2620',over(g){g.strokeStyle='rgba(60,32,24,.6)';g.lineWidth=.32;g.lineCap='round';for(const q of[1,-1]){for(const y of[13.3,14.2]){g.beginPath();g.moveTo(q*2.2,y);g.quadraticCurveTo(q*4.4,y+.8,q*6.6,y-.1);g.stroke();}g.beginPath();g.moveTo(q*7,10.4);g.lineTo(q*8.8,9.7);g.stroke();g.beginPath();g.moveTo(q*7,11.4);g.lineTo(q*8.8,11.8);g.stroke();}}});
+  // white hair tied back, a square-cut beard
+  s.cap('#c9cde0',{line:172,side:-1,nape:153,off:1.2});for(const[az,t0,t1,h,r]of[[1.3,1.1,1.75,8,2.5],[-1.3,1.1,1.75,8,2.5],[1.8,1.1,1.9,7,2.9],[-1.8,1.1,1.9,7,2.9],[2.4,1.1,2.05,5,3.1],[-2.4,1.1,2.05,5,3.1],[PI,1.1,2.1,5,3.2]])s.lock(az,t0,t1,h,r,'#dfe2f0',{tip:'#ffffff',g:.3,flat:.5,out:.06});
+  spikes(s,[[[8.4,156,0],[.42,-1,0],17,3.6,{bend:[-.15,0,0]}],[[7.6,156.4,3],[.34,-1,.12],16,3.3],[[7.6,156.4,-3],[.34,-1,-.12],16,3.3],[[5.4,157.4,5.4],[.24,-1,.16],13.5,2.9],[[5.4,157.4,-5.4],[.24,-1,-.16],13.5,2.9],[[2.6,159,7],[.1,-1,.12],10.5,2.4],[[2.6,159,-7],[.1,-1,-.12],10.5,2.4],[[10.8,158.4,1.2],[.25,-1,.62],7.4,1.7],[[10.8,158.4,-1.2],[.25,-1,-.62],7.4,1.7]],'#dfe2f0',{tip:'#ffffff',g:.3,flat:.6});
+  // the watch hat: a round crown, a wide flat brim, a brass band
+  const hat=M4.trs(-1.4,171.4,0,0,0,.09);
+  s.solid(GEO.lathe([[0,1.4],[20,-.6],[21.4,.4],[20,1.6],[13.2,2.8],[12.9,9],[11,14],[6.4,16.8],[0,17.6]],26),hat,dk,4,{g:.3});s.solid(GEO.lathe([[13,3],[13.8,3.4],[13.7,6],[12.8,6.4]],26),hat,br,4,{g:.9});s.solid(GEO.lathe([[0,0],[2.6,0],[2.8,1],[0,1.6]],12),M4.mul(hat,M4.trs(13.7,4.8,0,0,0,-PI/2)),vc(gl,.8),4,{g:.8});
+  // greatcoat: heavy wool, open at the front
+  s.cloth.push({ring:ringOf(0,101,13,15.6,.62,TAU-.62,18,{out:.34}),n:8,len:i=>64+Math.sin(i/17*PI)*8,col:coat,col2:dk,lining:'#4a3f8e',trim:br,stiff:.24,flare:.9,grav:980,wind:.4,hr:4,lim:.72,carry:.9},{b:4,p:[-11,160,0],dir:[-.6,-1,0],n:8,len:34,r:[2.6,1.4],col:'#dfe2f0',col2:'#ffffff',grav:760});
+  // the bell: a tower bell on a pole, mouth outward
+  s.shaft(35,-46,54,1.75,'#3b2c24','#241a16',8);s.solid(GEO.lathe([[0,-2],[2.6,-2],[3,0],[2.2,3],[0,3.4]],10),M4.trs(-46,0,0,0,0,PI/2),br,35,{g:.9});
+  const bm=M4.trs(50,0,0,0,0,-PI/2);
+  s.solid(GEO.lathe([[0,-3],[3.4,-3],[3.8,0],[8.4,1.6],[11.8,5],[13.2,11],[14.4,20],[17,28],[21.4,34.4],[22.4,37],[21,38.2],[19,36.6],[15,29],[12.4,20],[11,8],[0,6]],28),bm,(p)=>{const r=Math.hypot(p[1],p[2]);return vc(r>20.6?'#e0b25c':r>16?br:'#a87434');},35,{g:.95});
+  for(const[y,r]of[[8,13.2],[23.4,16.2]])s.solid(GEO.lathe([[r-1,-.9],[r+.7,-.5],[r+.7,.5],[r-1,.9]],28),M4.mul(bm,M4.trs(0,y,0)),'#e8c274',35,{g:1,line:.5});
+  s.solid(GEO.sphere(4.6,10),M4.mul(bm,M4.trs(0,34,0)),vc(gl,.75),35,{g:.9});s.solid(GEO.tube([[0,8,0,1.3],[0,32,0,1.5]],7),bm,brd,35,{g:.8});
   return s;};

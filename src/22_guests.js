@@ -1,7 +1,7 @@
 
 /* =======================================================================
    GUESTS — the limited-time fighters: who they are, how they stand, what
-   they can do. Their effects are in COMBAT FX, their looks in THE TWELVE,
+   they can do. Their effects are in COMBAT FX, their looks in THE FIGHTERS,
    their ultimates with everyone else's.
    Gojo fights with his hands in his pockets. Goku never blocks: when he
    would, his body moves out of the way on its own. Yuji's punches can land

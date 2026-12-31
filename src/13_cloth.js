@@ -3,8 +3,12 @@
    CLOTH — strands (hair tails, scarves, tassels) and sheets (coats, capes,
    skirts). Both are points held by lengths, pulled by gravity and wind,
    kept off the body, and hung from bones.
-   strand {b,p,dir,n,len,r:[r0,r1],flat,col,e,col2,stiff,grav,wind}
+   strand {b,p,dir,n,len,r:[r0,r1],flat,col,e,col2,stiff,grav,wind,knots (a braid),lit (a glowing end)}
    sheet  {ring:[[bone,[x,y,z],[dx,dy,dz]],...], n, len|fn(i), col, lining, trim, stiff, grav, close, shape(i,j)}
+   A sheet is woven, not poured: it travels with the hips it hangs from
+   (carry), does not fold sharply (bend), keeps close to the shape it was
+   cut in (stiff), and no part of it may ever swing further than `lim`
+   radians from that shape. So a skirt cannot turn over, in any pose.
    ======================================================================= */
 function clothInit(R,defs){const C={defs,it:[],mesh:null,first:1};let nv=0,ni=0;
   for(const d of defs){const cols=d.ring?d.ring.length:1,n=d.n,q={d,cols,n,x:new Float32Array(cols*(n+1)*3),q:new Float32Array(cols*(n+1)*3),a:new Float32Array(cols*3),L:[]};
@@ -25,20 +29,25 @@ function clothStep(R,dt){
     const anc=[];for(let i=0;i<cols;i++){const r=d.ring?d.ring[i]:[d.b,d.p,d.dir];const p=P(r[0],r[1]),v=vnorm(boneDir(R,r[0],r[2]||[0,-1,0]));anc.push([p,v]);}
     let sh=0;if(!C.first){const dx=anc[0][0][0]-q.a[0],dy=anc[0][0][1]-q.a[1],dz=anc[0][0][2]-q.a[2];if(Math.hypot(dx,dy,dz)>70*S){for(let k=0;k<X_.length;k+=3){X_[k]+=dx;X_[k+1]+=dy;X_[k+2]+=dz;Q[k]+=dx;Q[k+1]+=dy;Q[k+2]+=dz;}}}
     if(C.first)for(let i=0;i<cols;i++)for(let j=0;j<=n;j++){const o=(i*st+j)*3,L=q.L[i]*S*j;for(let c=0;c<3;c++)X_[o+c]=Q[o+c]=anc[i][0][c]+anc[i][1][c]*L*.5+(c===1?-L*.5:0);}
-    const gr=-(d.grav===undefined?900:d.grav),dm=d.drag===undefined?.965:d.drag,stf=d.stiff||0,wd=d.wind===undefined?1:d.wind;
+    const gr=-(d.grav===undefined?900:d.grav),sheet=!!d.ring,dm=d.drag===undefined?(sheet?.9:.965):d.drag,stf=d.stiff||0,wd=(d.wind===undefined?1:d.wind)*(sheet?.45:1),car=sheet?(d.carry===undefined?(d.close?.82:.6):d.carry):0,lim=sheet?(d.lim||(d.close?.8:1.05)):0,cL=Math.cos(lim),sL=Math.sin(lim),fi=sheet?.22:.7,fj=sheet?.3:.9,fa=sheet?5:14,rmin=sheet?.82:.55,cq=sheet?.96:.6;
     for(let s=0;s<steps;s++){const u=(s+1)/steps;
       for(let i=0;i<cols;i++){const A=anc[i],Ls=q.L[i]*S,o0=i*st*3;
-        for(let c=0;c<3;c++){const t=C.first?A[0][c]:_q(q.a[i*3+c],A[0][c],u);Q[o0+c]=X_[o0+c];X_[o0+c]=t;}
+        for(let c=0;c<3;c++){const t=C.first?A[0][c]:_q(q.a[i*3+c],A[0][c],u);const g=(t-X_[o0+c])*car;Q[o0+c]=X_[o0+c];X_[o0+c]=t;if(car&&!C.first)for(let j=1;j<=n;j++){X_[o0+j*3+c]+=g;Q[o0+j*3+c]+=g;}}
         for(let j=1;j<=n;j++){const o=o0+j*3,k=j/n;const vx=(X_[o]-Q[o])*dm,vy=(X_[o+1]-Q[o+1])*dm,vz=(X_[o+2]-Q[o+2])*dm;Q[o]=X_[o];Q[o+1]=X_[o+1];Q[o+2]=X_[o+2];
-          const fl=Math.sin(tt*3.1+i*.7+j*.9)*14*w*wd*k;X_[o]+=vx+(wx*wd*(.5+k)+fl)*h*h*9;X_[o+1]+=vy+gr*h*h;X_[o+2]+=vz+(Math.sin(tt*2.3+i+j*.5)*12*w*wd)*h*h*6;
+          const fl=Math.sin(tt*3.1+i*fi+j*fj)*fa*w*wd*k;X_[o]+=vx+(wx*wd*(.5+k)+fl)*h*h*9;X_[o+1]+=vy+gr*h*h;X_[o+2]+=vz+(Math.sin(tt*2.3+i*(sheet?.22:1)+j*.5)*(sheet?4:12)*w*wd)*h*h*6;
           // spring back toward the shape it was cut in
           const sk=stf*(1-k*.75)*Math.min(1,h*60);if(sk>0){let dir=A[1];if(d.curl){const a=d.curl*k,ca=Math.cos(a),sa=Math.sin(a);dir=vnorm([dir[0]*ca-dir[1]*sa*fc,dir[1]*ca+dir[0]*sa*fc,dir[2]]);}
             const p=o-3;X_[o]+=(X_[p]+dir[0]*Ls-X_[o])*sk;X_[o+1]+=(X_[p+1]+dir[1]*Ls-X_[o+1])*sk;X_[o+2]+=(X_[p+2]+dir[2]*Ls-X_[o+2])*sk;}}}
-      for(let it=0;it<3;it++){
+      for(let it=0;it<(sheet?5:3);it++){
         for(let i=0;i<cols;i++){const Ls=q.L[i]*S;for(let j=1;j<=n;j++){const o=(i*st+j)*3,p=o-3;let dx=X_[o]-X_[p],dy=X_[o+1]-X_[p+1],dz=X_[o+2]-X_[p+2],l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-4,e=(l-Ls)/l;if(j===1){X_[o]-=dx*e;X_[o+1]-=dy*e;X_[o+2]-=dz*e;}else{e*=.5;X_[o]-=dx*e;X_[o+1]-=dy*e;X_[o+2]-=dz*e;X_[p]+=dx*e;X_[p+1]+=dy*e;X_[p+2]+=dz*e;}}}
+        if(sheet)for(let i=0;i<cols;i++){const Ls=q.L[i]*S,v=anc[i][1],o0=i*st*3;
+          for(let j=1;j<=n;j++){const o=o0+j*3,p=o-3;let dx=X_[o]-X_[p],dy=X_[o+1]-X_[p+1],dz=X_[o+2]-X_[p+2],l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-4,c=(dx*v[0]+dy*v[1]+dz*v[2])/l;
+            if(c<cL){let ax=dx/l-v[0]*c,ay=dy/l-v[1]*c,az=dz/l-v[2]*c,al=Math.sqrt(ax*ax+ay*ay+az*az);if(al<1e-3){ax=v[1];ay=-v[0];az=0;al=Math.hypot(ax,ay)||1;}al=sL/al;
+              const nx=X_[p]+(v[0]*cL+ax*al)*Ls,ny=X_[p+1]+(v[1]*cL+ay*al)*Ls,nz=X_[p+2]+(v[2]*cL+az*al)*Ls;Q[o]+=(nx-X_[o])*.9;Q[o+1]+=(ny-X_[o+1])*.9;Q[o+2]+=(nz-X_[o+2])*.9;X_[o]=nx;X_[o+1]=ny;X_[o+2]=nz;}
+            if(j>1){const r=o-6,mn=Ls*1.86;dx=X_[o]-X_[r];dy=X_[o+1]-X_[r+1];dz=X_[o+2]-X_[r+2];l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-4;if(l<mn){const e=(mn-l)/l*.5;X_[o]+=dx*e;X_[o+1]+=dy*e;X_[o+2]+=dz*e;if(j>2){X_[r]-=dx*e*.5;X_[r+1]-=dy*e*.5;X_[r+2]-=dz*e*.5;}}}}}
         if(d.ring)for(let i=0;i<(d.close?cols:cols-1);i++){const i2=(i+1)%cols;for(let j=1;j<=n;j++){const a=(i*st+j)*3,b=(i2*st+j)*3,t0=i*st*3,t1=i2*st*3,k=j/n,rl=Math.hypot(X_[t0]-X_[t1],X_[t0+1]-X_[t1+1],X_[t0+2]-X_[t1+2])*(1+k*(d.flare||.5));
-              const dx=X_[b]-X_[a],dy=X_[b+1]-X_[a+1],dz=X_[b+2]-X_[a+2],l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-4;if(l>rl||l<rl*.55){const e=(l-(l>rl?rl:rl*.55))/l*.5;X_[a]+=dx*e;X_[a+1]+=dy*e;X_[a+2]+=dz*e;X_[b]-=dx*e;X_[b+1]-=dy*e;X_[b+2]-=dz*e;}}}
-        if(d.hit!==0)for(let i=0;i<cols;i++)for(let j=1;j<=n;j++){const o=(i*st+j)*3;for(const c of col){const px=X_[o]-c[0],py=X_[o+1]-c[1],pz=X_[o+2]-c[2],l2=c[3]*c[3]+c[4]*c[4]+c[5]*c[5]||1;let t=(px*c[3]+py*c[4]+pz*c[5])/l2;t=t<0?0:t>1?1:t;const ex=px-c[3]*t,ey=py-c[4]*t,ez=pz-c[5]*t,l=Math.sqrt(ex*ex+ey*ey+ez*ez)||1e-4,rr=c[6]+1+(d.hr||0)*S;if(l<rr){const e=(rr-l)/l;X_[o]+=ex*e;X_[o+1]+=ey*e;X_[o+2]+=ez*e;Q[o]+=ex*e*.6;Q[o+2]+=ez*e*.6;}}
+              const dx=X_[b]-X_[a],dy=X_[b+1]-X_[a+1],dz=X_[b+2]-X_[a+2],l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-4;if(l>rl||l<rl*rmin){const e=(l-(l>rl?rl:rl*rmin))/l*.5;X_[a]+=dx*e;X_[a+1]+=dy*e;X_[a+2]+=dz*e;X_[b]-=dx*e;X_[b+1]-=dy*e;X_[b+2]-=dz*e;}}}
+        if(d.hit!==0)for(let i=0;i<cols;i++)for(let j=1;j<=n;j++){const o=(i*st+j)*3;for(const c of col){const px=X_[o]-c[0],py=X_[o+1]-c[1],pz=X_[o+2]-c[2],l2=c[3]*c[3]+c[4]*c[4]+c[5]*c[5]||1;let t=(px*c[3]+py*c[4]+pz*c[5])/l2;t=t<0?0:t>1?1:t;const ex=px-c[3]*t,ey=py-c[4]*t,ez=pz-c[5]*t,l=Math.sqrt(ex*ex+ey*ey+ez*ez)||1e-4,rr=c[6]+1+(d.hr||0)*S;if(l<rr){const e=(rr-l)/l;X_[o]+=ex*e;X_[o+1]+=ey*e;X_[o+2]+=ez*e;Q[o]+=ex*e*cq;Q[o+2]+=ez*e*cq;if(sheet)Q[o+1]+=ey*e*cq;}}
             if(X_[o+1]<1.2){X_[o+1]=1.2;Q[o]+=(X_[o]-Q[o])*.4;Q[o+2]+=(X_[o+2]-Q[o+2])*.4;}}
       }}
     for(let i=0;i<cols;i++)for(let c=0;c<3;c++)q.a[i*3+c]=anc[i][0][c];}
@@ -50,7 +59,7 @@ function clothMesh(R){const C=R.cloth,M=C.mesh,S=R.S;M.reset();
     const cm=k=>[_q(c0[0],c1[0],k),_q(c0[1],c1[1],k),_q(c0[2],c1[2],k),_q(c0[3],c1[3],k)];
     if(!d.ring){ // a tail: round for hair, flat for cloth
       const sd=d.flat?4:7,b0=M.nv;let u=boneDir(R,d.b,d.side||[0,0,1]);
-      for(let j=0;j<=n;j++){const p=at(0,j),a=at(0,Math.max(0,j-1)),b=at(0,Math.min(n,j+1)),t=vnorm(vsub(b,a));u=vsub(u,vmul(t,vdot(u,t)));if(vlen(u)<1e-3)u=[0,0,1];u=vnorm(u);const v=vcross(t,u),k=j/n,bul=d.bulge?Math.sin(Math.min(1,k*1.6+.12)*PI)*d.bulge:0,r=(_q(d.r[0],d.r[1],d.pw?Math.pow(k,d.pw):k)+bul)*S,cc=cm(k);
+      for(let j=0;j<=n;j++){const p=at(0,j),a=at(0,Math.max(0,j-1)),b=at(0,Math.min(n,j+1)),t=vnorm(vsub(b,a));u=vsub(u,vmul(t,vdot(u,t)));if(vlen(u)<1e-3)u=[0,0,1];u=vnorm(u);const v=vcross(t,u),k=j/n,bul=d.bulge?Math.sin(Math.min(1,k*1.6+.12)*PI)*d.bulge:0,r=(_q(d.r[0],d.r[1],d.pw?Math.pow(k,d.pw):k)+bul)*(d.knots?.8+.34*Math.abs(Math.sin(k*d.knots*PI)):1)*S,cc=d.lit&&k>.86?vc(d.lit,.9):cm(k);
         if(d.flat){const th=.7*S;for(const[s,e]of[[1,1],[-1,1],[-1,-1],[1,-1]])M.v(p[0]+u[0]*r*s+v[0]*th*e,p[1]+u[1]*r*s+v[1]*th*e,p[2]+u[2]*r*s+v[2]*th*e,v[0]*e*.96+u[0]*s*.25,v[1]*e*.96+u[1]*s*.25,v[2]*e*.96+u[2]*s*.25,cc,mt);}
         else for(let s=0;s<sd;s++){const an=s/sd*TAU,c=Math.cos(an),z=Math.sin(an)*(d.sq||1),nx=u[0]*c+v[0]*z,ny=u[1]*c+v[1]*z,nz=u[2]*c+v[2]*z;M.v(p[0]+nx*r,p[1]+ny*r,p[2]+nz*r,nx,ny,nz,cc,mt);}}
       const fw=R.face>0;for(let j=0;j<n;j++)for(let s=0;s<sd;s++){const a=b0+j*sd+s,b=b0+j*sd+(s+1)%sd,c=a+sd,e=b+sd;M.t(a,b,c);M.t(b,e,c);}

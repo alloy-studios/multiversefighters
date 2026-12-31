@@ -1,7 +1,7 @@
 # UMBRA — a duel of shadows
 
 A 3D fighting game in the spirit of Street Fighter, Dragon Ball FighterZ and
-Guilty Gear. Twelve sculpted, cel-shaded fighters on eight 3D stages, fought
+Guilty Gear. Fourteen sculpted, cel-shaded fighters on eight 3D stages, fought
 on a side-on plane, with ultimates filmed by a camera that goes anywhere.
 
 The game ships as a single `index.html`. There are no images, models or sound
@@ -86,6 +86,8 @@ motion and single two-tone impact frames. Each fighter has one:
 | **GOKU** | Ultra Instinct *(limited time)* | open hand | *Kamehameha*: you swing at him again and again and never touch him. One palm into the gap, a flurry from every side, then he vanishes, reappears high above you, and drives you into the ground with a beam |
 | **YUJI** | The Vessel *(limited time)* | fists | *Black Flash*: a jab, a cross, then a punch that lands in the same instant as his cursed energy and turns the world black and red. He follows them up and does it again from above |
 | **NARUTO** | The Loudest Ninja *(limited time)* | none | *Rasengan*: smoke, and four more of him. They kick you into the sky one after another, he forms a spinning sphere above you with a clone's help, dives, and rides you all the way down into the ground |
+| **SALVO** | The Last Firework-Maker *(limited time)* | rockets | *Grand Finale*: she strikes a light on her glove, kicks off the show with an uppercut, and three rockets chase you across the sky. Then she shoulders the mortar, and the big shell fills the whole night |
+| **KNELL** | Ringer of the Last Hour *(limited time)* | a bell on a pole | *Twelve Strokes*: a clock face opens on the ground and he strikes you from every hour of it, eleven times. Silence. Then a giant bell drops over you, and he rings midnight |
 
 Each fighter also has a three-hit light chain, heavy, overhead, low and sweep,
 air attacks, a throw, and three specials: projectiles, rushes, anti-airs, a
@@ -181,8 +183,41 @@ for whatever keeps making the shadows: Ashen, Morrow, Vex and Grim.
 of smoke and decides to beat everyone and then be friends: Vex, Rin, Bolt and
 Goliath.
 
-The event dates are in `src/22_guests.js`: search for `SPECIAL.gojo`,
-`SPECIAL.goku`, `SPECIAL.yuji` or `SPECIAL.naruto`, then run `build.sh`. `from` is the first day and `to` is the day after the last
+### SALVO: The Last Firework-Maker
+
+*Limited time: 31 December 2026 to 14 February 2027.* Every festival closed
+down. She kept making them anyway.
+
+| Input | Move |
+|---|---|
+| Light chain, heavy, overhead, low, sweep, air attacks | Quick punches and kicks, with a spark struck off her glove on the heavy |
+| Special | *Skyrocket*: flies flat across the stage, faster the longer it burns, and bursts on whatever it meets |
+| → + Special | *Lit Fuse*: she dashes in, pats you on the chest and steps away. It goes off a moment later, so she has time to start something else |
+| ← + Special | *Catherine Wheel*: straight up, spinning and shedding fire. An anti-air that hits twice |
+| Ultimate | *Grand Finale* |
+
+**Her path, *One Last Show*:** one crate of fireworks left, and she needs an
+audience: Rin, Bolt, Goliath and Knell.
+
+### KNELL: Ringer of the Last Hour
+
+*Limited time: 31 December 2026 to 14 February 2027.* The tower fell down. The
+hour still has to be struck.
+
+| Input | Move |
+|---|---|
+| Light chain, heavy, overhead, low, sweep, air attacks | Slow, long swings of the bell, and short jabs with the butt of the pole |
+| Special | *Toll*: one stroke, and the note walks across the floor. Other projectiles pass through it |
+| → + Special | *Low Swing*: he leans, and the weight of the bell takes him with it. Shrugs off one hit on the way |
+| ← + Special | *Hush*: he sets the bell in front of him and waits. Hit it and you freeze in the note while he swings back. It silences projectiles too |
+| Ultimate | *Twelve Strokes* |
+
+**His path, *The Last Hour*:** four doors left on the round before the year can
+rest: Ashen, Morrow, Grim and Salvo.
+
+Every limited fighter has a `SPECIAL.<id>` entry with the event dates: the New
+Year pair are in `src/34_newyear.js`, the earlier guests in `src/22_guests.js`.
+Change them there, then run `build.sh`. `from` is the first day and `to` is the day after the last
 (local dates). Events can overlap; the title screen lists every one that is
 on (three or more are listed compactly). Remove an entry to make that fighter
 permanent, and keep `alloy/validator.js` in step.
@@ -237,10 +272,11 @@ Change the files in `src/`, never `index.html` itself.
 | Files | |
 |---|---|
 | `00`–`04` | Page head (with the Alloy home check), maths, the skeleton, poses, the roster |
-| `10`–`16` | Renderer, geometry, the 3D rig, cloth, character shading, the sculpting tools and the twelve fighters |
+| `10`–`16` | Renderer, geometry, the 3D rig, cloth, character shading, the sculpting tools and the fighters |
 | `17`–`19` | Stages, the view (shadows, reflections, outlines) and effects |
 | `20`–`26` | Fight rules, moves, guests, combat, sound, idle life, loading |
 | `30`–`33` | Cutscene engine, all ultimates, the computer opponent |
+| `34` | The New Year event: everything for Salvo and Knell except their models |
 | `40`–`60` | Special fighters and saving, paths, controls, interface, main loop |
 
 - **Fighters** are sculpted as distance fields (soft shapes that melt into each

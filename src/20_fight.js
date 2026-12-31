@@ -5,7 +5,7 @@
 const GRAV=2900,ARENA=820,MAXSEP=620,BUF_T=.16;
 const CRIT={};   // per-fighter critical hits: CRIT[id](attacker, victim, hit, point) -> damage multiplier, for hits marked crit
 let FTR=[],PROJ=[],hitstop=0,gameT=0,slowmo=1;
-const WSEGS={odachi:[[4,0,104,-6,8]],daggers:[[4,0,34,-1,8]],hammer:[[48,0,92,0,24],[0,0,48,0,6]],staff:[[-38,0,118,0,9]],
+const WSEGS={bell:[[50,0,90,0,23],[0,0,50,0,6]],odachi:[[4,0,104,-6,8]],daggers:[[4,0,34,-1,8]],hammer:[[48,0,92,0,24],[0,0,48,0,6]],staff:[[-38,0,118,0,9]],
   scythe:[[0,0,74,0,7],[72,4,10,60,11]],spear:[[-40,0,140,0,8]]};
 const HD={L:{dmg:40,hs:.3,bs:.2,kb:150,stop:.06,lvl:'mid'},H:{dmg:80,hs:.44,bs:.3,kb:260,stop:.1,lvl:'mid'},
   S:{dmg:70,hs:.45,bs:.3,kb:240,stop:.1,lvl:'mid',chip:1},U:{dmg:60,hs:.6,bs:.3,kb:200,stop:.12,chip:1}};
@@ -205,7 +205,7 @@ function applyHit(a,d,h,pt,proj){
   if(counter){d.flash=.2;fxText&&fxText('COUNTER',a);}
   hitstop=Math.max(hitstop,H.stop*(counter?1.3:1));d.shk=H.stop+.06;
   const pow=H.dmg>=75||H.kd?2:1;
-  hitFX(pt[0],pt[1],push,a.ch.col,pow,H.fx||(a.ch.wep==='none'||a.ch.wep==='gauntlets'||a.ch.wep==='hammer'?'blunt':'slash'));
+  hitFX(pt[0],pt[1],push,a.ch.col,pow,H.fx||(a.ch.wep==='none'||a.ch.wep==='gauntlets'||a.ch.wep==='hammer'||a.ch.wep==='bell'?'blunt':'slash'));
   shake(pow>1?10:4);if(pow>1)camPunch(.05);
   SFX.hit&&SFX.hit(pow>1?1:.6,H.fx);
   if(!proj)a.landed=1;

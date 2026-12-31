@@ -94,9 +94,11 @@ const LIMITED = {
   goku: { from: "2026-09-28", to: "2026-11-09" },
   yuji: { from: "2026-10-01", to: "2026-11-16" },
   naruto: { from: "2026-10-01", to: "2026-11-16" },
+  salvo: { from: "2026-12-31", to: "2027-02-15" },
+  knell: { from: "2026-12-31", to: "2027-02-15" },
 };
 // the game's PATHS table
-const PATHS = ["gojo", "goku", "yuji", "naruto"];
+const PATHS = ["gojo", "goku", "yuji", "naruto", "salvo", "knell"];
 // the game's unlockable fighters: id -> { type: "wins" | "ults" | "diff" | "path", n, id }
 const UNLOCK = {};
 

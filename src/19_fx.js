@@ -131,7 +131,7 @@ function petalBurst(f,n){const t=tipOf(f),fc=f.face;for(let i=0;i<n*1.6;i++){con
 const CALL=[];
 function fxText(txt_,f){const o=CALL.find(c=>c.txt===txt_&&c.side===f.side);if(o){o.t=0;return;}CALL.push({txt:txt_,side:f.side,t:0,col:f.ch.col});if(CALL.length>4)CALL.shift();}
 /* ---------------- ribbons: what blades and eyes leave behind ---------------- */
-const TIPL={odachi:[[14,0],[104,4]],daggers:[[4,0],[35,3]],hammer:[[56,-12],[84,-12]],staff:[[86,0],[122,0]],scythe:[[18,-44],[74,-2]],spear:[[92,0],[144,0]]};
+const TIPL={bell:[[62,-16],[88,-20]],odachi:[[14,0],[104,4]],daggers:[[4,0],[35,3]],hammer:[[56,-12],[84,-12]],staff:[[86,0],[122,0]],scythe:[[18,-44],[74,-2]],spear:[[92,0],[144,0]]};
 function wpn3(f,far){const R=rigOf(f),L=TIPL[f.ch.wep],b=far?36:35;if(!L)return null;const p=bonePt(R,b,[L[0][0],L[0][1],0]),q=bonePt(R,b,[L[1][0],L[1][1],0]);return[[p[0],-p[1],p[2]],[q[0],-q[1],q[2]]];}
 /* the business end of a fighter, with depth: blade tip or fist */
 function tipOf(f){if(!f.rig||!f.rig.ok)return[...trailSeg(f)[1],10];const w=TIPL[f.ch.wep]?wpn3(f):null;return w?w[1]:hand3(f.rig,'F',6);}
