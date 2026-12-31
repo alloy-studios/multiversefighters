@@ -38,12 +38,14 @@ const { int, str, arr, grow } = require("./lib");
  *       => 1 win per 9.5 s, burst 1.
  *
  * ults: startUlt() adds 1 when the player's ultimate connects (any mode but
- *   training). Ultimate cutscenes cannot be skipped (only win screens and path
- *   scenes take a skip), nothing else can start until one ends, and every
- *   ultimate opens with the 0.62 s super flash. The shortest cutscene, measured
- *   in real time from the game's own shot lists and speed ramps, is Morrow's
- *   Hollow Grasp at 5.45 s (the rest run 5.9 to 14.8 s). So two ultimates are
- *   at least 5.45 + 0.62 = 6.07 s apart.
+ *   training). Ultimate cutscenes cannot be skipped (only entrances, win
+ *   screens and path scenes take a skip), nothing else can start until one
+ *   ends, and every ultimate opens with the 0.68 s super flash. The shortest
+ *   cutscene, measured in real time by playing all thirteen at 60 frames a
+ *   second, is Morrow's Hollow Grasp at 7.00 s (the rest run 7.4 to 11.8 s).
+ *   So two ultimates are at least 7.00 + 0.68 = 7.68 s apart. The game before
+ *   its 3D rework had a shorter one (5.45 + 0.62 = 6.07 s), and a browser can
+ *   still be holding that version, so the rate stays at the older, looser floor.
  *       => 1 ultimate per 6 s, burst 1.
  *
  * matches: part of the stats shape, but nothing counts it yet. Kept as a

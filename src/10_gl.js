@@ -221,11 +221,19 @@ function initPost(){
     col=pow(col,vec3(1./2.2));col+=(h21(gl_FragCoord.xy+fract(uTime)*91.)-.5)*uV.z;
     if(abs(vUV.y-.5)>.5-uV.w)col=vec3(0.);
     o=vec4(col,dot(col,vec3(.299,.587,.114)));}`);
+  /* edge smoothing for the cheaper levels: find the edge, walk along it both ways, shift by how close its end is */
   PG.fxaa=mkProg(VS_FS,`in vec2 vUV;out vec4 o;uniform sampler2D uT;uniform vec4 uP;
-   void main(){vec2 r=uP.xy;vec4 m=texture(uT,vUV);float nw=texture(uT,vUV+vec2(-r.x,-r.y)).a,ne=texture(uT,vUV+vec2(r.x,-r.y)).a,sw=texture(uT,vUV+vec2(-r.x,r.y)).a,se=texture(uT,vUV+r).a;
-    float mn=min(m.a,min(min(nw,ne),min(sw,se))),mx=max(m.a,max(max(nw,ne),max(sw,se)));if(mx-mn<.04){o=vec4(m.rgb,1.);return;}
-    vec2 d=vec2(-((nw+ne)-(sw+se)),(nw+sw)-(ne+se));float q=max((nw+ne+sw+se)*.03125,.0078);float rc=1./(min(abs(d.x),abs(d.y))+q);d=clamp(d*rc,-8.,8.)*r;
-    vec3 a=.5*(texture(uT,vUV+d*(1./3.-.5)).rgb+texture(uT,vUV+d*(2./3.-.5)).rgb),b=a*.5+.25*(texture(uT,vUV-d*.5).rgb+texture(uT,vUV+d*.5).rgb);float lb=dot(b,vec3(.299,.587,.114));o=vec4(lb<mn||lb>mx?a:b,1.);}`);
+   float L(vec2 q){return textureLod(uT,q,0.).a;}
+   void main(){vec2 r=uP.xy;vec4 m=textureLod(uT,vUV,0.);float n=L(vUV+vec2(0.,r.y)),s=L(vUV-vec2(0.,r.y)),e=L(vUV+vec2(r.x,0.)),w=L(vUV-vec2(r.x,0.));
+    float mx=max(m.a,max(max(n,s),max(e,w))),mn=min(m.a,min(min(n,s),min(e,w))),R=mx-mn;if(R<max(.035,mx*.1)){o=vec4(m.rgb,1.);return;}
+    float ne=L(vUV+r),sw=L(vUV-r),nw=L(vUV+vec2(-r.x,r.y)),se=L(vUV+vec2(r.x,-r.y));
+    float sb=smoothstep(0.,1.,clamp(abs((2.*(n+s+e+w)+ne+nw+se+sw)/12.-m.a)/R,0.,1.));sb=sb*sb*.6;
+    bool hz=abs(n+s-2.*m.a)*2.+abs(ne+se-2.*e)+abs(nw+sw-2.*w)>=abs(e+w-2.*m.a)*2.+abs(ne+nw-2.*n)+abs(se+sw-2.*s);
+    float p1=hz?n:e,p0=hz?s:w,g1=abs(p1-m.a),g0=abs(p0-m.a),px=hz?r.y:r.x,g=max(g1,g0)*.25,lm=(m.a+(g1>=g0?p1:p0))*.5;if(g1<g0)px=-px;
+    vec2 u=vUV+(hz?vec2(0.,px*.5):vec2(px*.5,0.)),st=hz?vec2(r.x,0.):vec2(0.,r.y),a=u,b=u;float da=0.,db=0.;bool ea=false,eb=false;
+    for(int i=0;i<7;i++){float k=i<3?1.:float(i)-1.;if(!ea){a+=st*k;da=L(a)-lm;ea=abs(da)>=g;}if(!eb){b-=st*k;db=L(b)-lm;eb=abs(db)>=g;}if(ea&&eb)break;}
+    float A=hz?a.x-vUV.x:a.y-vUV.y,B=hz?vUV.x-b.x:vUV.y-b.y;bool na=A<B;float dl=na?da:db,f=((dl>=0.)==(m.a-lm>=0.))?0.:.5-min(A,B)/(A+B);f=max(f,sb);
+    o=vec4(textureLod(uT,vUV+(hz?vec2(0.,px*f):vec2(px*f,0.)),0.).rgb,1.);}`);
 }
 /* per-stage grade: multipliers for shadows, mids and highlights */
 const GRADE={lo:[1,1,1],mid:[1,1,1],hi:[1,1,1],sat:1.06,exp:1,bloom:.85,shaft:0,sun:null};

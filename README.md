@@ -1,16 +1,17 @@
 # UMBRA — a duel of shadows
 
-A 2D fighting game in the spirit of Street Fighter, Dragon Ball FighterZ and
-Shadow Fight, played entirely in silhouette. Every fighter is pure black with
-exactly one colour: a pair of glowing eyes that leave trails when they move,
-a lit blade edge, a burning hammer head. The stages are bright, layered
-landscapes behind them, so every pose reads through its outline.
+A 3D fighting game in the spirit of Street Fighter, Dragon Ball FighterZ and
+Guilty Gear. Twelve sculpted, cel-shaded fighters on eight 3D stages, fought
+on a side-on plane, with ultimates filmed by a camera that goes anywhere.
 
-Everything is a single `index.html`. There are no images, sprites or sound
-files: the fighters are drawn procedurally from a skeleton, the stages are
-generated shape by shape, and all audio is synthesized in the browser.
+The game ships as a single `index.html`. There are no images, models or sound
+files in it: the fighters are sculpted from maths when the game starts, the
+stages are built in code, and all sound and music is synthesized in the
+browser. It has its own WebGL 2 renderer and uses no libraries.
 
-**Play:** open `index.html` in a modern browser (Chrome, Edge, Firefox or Safari).
+**Play:** open `index.html` in a modern browser (Chrome, Edge, Firefox or
+Safari) with hardware acceleration on. The picture quality adjusts itself to
+keep the game smooth; `?q=0` (best) to `?q=4` (fastest) fixes it.
 
 ---
 
@@ -55,6 +56,12 @@ Default keys:
 - **Specials:** `Special`, `→ + Special` (rush) and `← + Special` (rising anti-air, invincible on startup).
 - **Throws:** press `Throw` up close. Hold back to throw behind you. Press `Throw` as you're grabbed to break it.
 - **Cancels:** lights chain into each other, into heavies and into specials. Normals and specials cancel into your ultimate.
+- **Perfect guard:** tap away just as a hit lands. No damage, some meter, and it's your turn.
+- **Stronger specials:** press `Special` and `Heavy` together. Costs a quarter of the meter.
+- **Shadow cancel:** press `Dash` as your hit lands to cut the move short and keep going. Costs a quarter of the meter.
+- **Burst:** press `Ultimate` while you're being hit to blast free. Costs half the meter, once a round.
+- **Guard break:** every block wears down the thin bar under your health. When it runs out, your guard breaks and you're wide open.
+- **Wall bounce:** a hard hit near the edge throws them off the wall and back to you.
 - **Other keys:** `Esc` / `P` pauses and shows the full move list. `M` toggles sound. If a player puts an action on `P` or `M`, that key does the action in a fight instead.
 - **Path scenes:** `J` / `Enter` shows the next line and `Esc` skips the scene.
 - **Gamepad:** stick or d-pad to move, `A` jump, `X` light, `Y` heavy, `B` special, `RB` throw, `LB` dash, `RT` ultimate, `Start` pause.
@@ -62,16 +69,15 @@ Default keys:
 ## Ultimates
 
 Ultimates cost a full meter. The opening strike has to connect. When it does,
-the fight cuts away to a short animated sequence: close-ups, whip pans, slow
-motion, and single two-tone impact frames. There are no speech bubbles and no
-exclamation text. Each fighter has one:
+the fight cuts to a short film on the same stage: close-ups, low angles, slow
+motion and single two-tone impact frames. Each fighter has one:
 
 | Fighter | | Weapon | Ultimate |
 |---|---|---|---|
 | **ASHEN** | The Crimson Revenant | odachi | *Crimson Requiem*: time stops and the world drains to grey while eight red cuts hang in the air around you, then colour floods back as they all bloom at once |
 | **VEX** | Blade of the Silent Moon | twin daggers | *Moonless Night*: the light dies until only her eyes remain, and each cut is lit for a single frame |
 | **GOLIATH** | Forgeborn Juggernaut | forge hammer | *Forgefall*: he lifts you by the throat, slams you skull-first into the floor, the cracks run molten, and fire bursts from every one of them |
-| **SOL** | The Last Monk | open hand | *Hundred Suns*: a storm of palms as light breaks out behind him, then a sun drawn between his hands carries you across the ground |
+| **SOL** | The Last Monk | open hand | *Hundred Suns*: a storm of palms as arms of light open behind him, then a sun drawn between his hands carries you across the ground |
 | **MORROW** | Witch of the Hollow Mire | hex staff | *Hollow Grasp*: hands of shadow climb out of the swamp mist and drag you into her sigil |
 | **GRIM** | Keeper of the Last Gate | scythe | *The Last Gate*: a gate grows out of the earth and opens, and he reaps your shadow into it |
 | **BOLT** | Stormfist | storm gauntlets | *Stormbreaker*: a rush cut like a boxing highlight reel, then lightning strikes his raised fist and he drives it straight through you |
@@ -175,8 +181,8 @@ for whatever keeps making the shadows: Ashen, Morrow, Vex and Grim.
 of smoke and decides to beat everyone and then be friends: Vex, Rin, Bolt and
 Goliath.
 
-The event dates are in `index.html`: search for `SPECIAL.gojo`,
-`SPECIAL.goku`, `SPECIAL.yuji` or `SPECIAL.naruto`. `from` is the first day and `to` is the day after the last
+The event dates are in `src/22_guests.js`: search for `SPECIAL.gojo`,
+`SPECIAL.goku`, `SPECIAL.yuji` or `SPECIAL.naruto`, then run `build.sh`. `from` is the first day and `to` is the day after the last
 (local dates). Events can overlap; the title screen lists every one that is
 on (three or more are listed compactly). Remove an entry to make that fighter
 permanent, and keep `alloy/validator.js` in step.
@@ -212,33 +218,43 @@ of the validator too.
 
 Ashfield · Silent Grove · The Crucible · High Temple · Hollow Mire · The Last Gate · Zenith · Petal Hill
 
-Each stage has parallax silhouette layers, atmospheric fog, a blurred
-foreground and its own weather: embers, falling leaves, forge sparks, marsh
-wisps, grave mist, rain with lightning, or blossom petals.
+Each stage is a full 3D set with its own light, fog, music and weather: embers,
+falling leaves, forge sparks, marsh wisps, grave mist, rain with lightning on a
+mirror-wet rooftop, or blossom petals.
 
 ## How it's built
 
-- **Fighters:** each fighter is a two-bone skeleton. The legs are solved by
-  inverse kinematics, so feet stay planted. Every attack is a keyframed clip
-  with anticipation, a snap, follow-through and settle. Hair, coats, scarves
-  and tassels are verlet cloth that reacts to motion.
-- **Hitboxes** come from the pose itself: a sword hits where the drawn blade
-  is, and a kick where the leg is.
-- **Rendering:** there are two layers. Ink goes on the main canvas. Light
-  (eyes, edges, energy, trails) goes on a glow canvas, which is added back and
-  bloomed. That keeps the blacks pure black.
-- **Cinematics:** the engine plays shot lists in *story time*, with speed
-  ramps for slow motion, camera moves with roll, backdrop swaps, letterboxing
-  and two-tone impact frames.
-  Every body in a shot also gets secondary motion on top of its key poses:
-  a body knocked flying rolls and flails, a hit lands as a recoil, a landing
-  gives, and a fighter holding still breathes and shifts their weight. The
-  same layer runs in a fight, on hits, knockdowns and throws.
-  Shots can also be drawn by hand for their own camera angle. That is how the
-  path scenes, Gojo's ultimates and Goku's close-ups get angles other than side-on. The angles
-  are drawn, not modelled: sets are laid out with a pinhole camera the way a
-  background painter rules vanishing lines, and the characters are flat
-  drawings for each view, placed and scaled by depth.
-- **Audio:** WebAudio only. Filtered noise gives the swings and impacts,
-  detuned partials the steel, and sub drops the weight. A convolution reverb
-  and a quiet taiko pattern sit under the fight.
+The source is in `src/`, one file per part, and `build.sh` joins the files into
+`index.html`:
+
+```
+sh build.sh            # writes index.html
+sh build.sh out.html   # writes somewhere else
+```
+
+Change the files in `src/`, never `index.html` itself.
+
+| Files | |
+|---|---|
+| `00`–`04` | Page head (with the Alloy home check), maths, the skeleton, poses, the roster |
+| `10`–`16` | Renderer, geometry, the 3D rig, cloth, character shading, the sculpting tools and the twelve fighters |
+| `17`–`19` | Stages, the view (shadows, reflections, outlines) and effects |
+| `20`–`26` | Fight rules, moves, guests, combat, sound, idle life, loading |
+| `30`–`33` | Cutscene engine, all ultimates, the computer opponent |
+| `40`–`60` | Special fighters and saving, paths, controls, interface, main loop |
+
+- **Fighters** are sculpted as distance fields (soft shapes that melt into each
+  other), turned into meshes on background threads while the title is up, and
+  skinned to a skeleton. Hair, coats, scarves and tassels are simulated.
+- **Animation:** every attack is a keyframed clip with anticipation, a snap,
+  follow-through and settle. The legs are solved so feet stay planted, and
+  breathing, recoil and landings are layered on top.
+- **Hitboxes** come from the pose itself: a sword hits where the blade is, and
+  a kick where the leg is.
+- **Rendering:** cel shading with inked outlines, real shadows, wet-floor
+  reflections, HDR bloom, a colour grade per stage, and thousands of particles,
+  ribbons and beams drawn on the GPU.
+- **Ultimates** are shot lists: camera moves, speed ramps, and one- or two-frame
+  black-and-white impacts.
+- **Audio** is WebAudio only. Every stage and the title has its own theme, and
+  the music builds as health runs low.

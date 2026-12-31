@@ -16,7 +16,7 @@ const LPOSE={};
 const lineDur=s=>clamp(1.5+s.length*.052,2.4,6.2);
 /* how someone stands when they are only talking */
 const TALKP={bolt:SP({fx:[14,-14],y:3,lean:-.04,hd:-.05,aF:[.25,.6,0],aB:[-.05,.5,0]}),goku:SP({fx:[12,-14],y:3,lean:-.02,hd:0,aF:[.2,.35,0],aB:[-.05,.4,0]}),
-  yuji:SP({fx:[12,-13],y:3,lean:.02,hd:.02,aF:[.22,.45,0],aB:[-.05,.4,0]}),naruto:SP({fx:[14,-14],y:3,lean:-.03,hd:-.05,aF:[.9,2.0,0],aB:[-.1,.4,0]}),gojo:SP({fx:[10,-12],y:2,lean:-.07,hd:-.08,aF:[.2,.5,0],aB:[.15,.5,0]})};
+  yuji:SP({fx:[12,-13],y:3,lean:.02,hd:.02,aF:[.22,.45,0],aB:[-.05,.4,0]}),naruto:SP({fx:[14,-14],y:3,lean:-.03,hd:-.05,aF:[.3,1.0,0],aB:[-.1,.5,0]}),sol:SP({fx:[12,-12],y:3,lean:-.02,hd:.03,aF:[.42,1.42,0],aB:[.36,1.42,0],gF:1,gB:1}),grim:SP({fx:[14,-16],y:4,lean:.02,hd:.06,aF:[.35,.9,0],aB:[.1,.7,0],wa:3.95,gB:1}),gojo:SP({fx:[10,-12],y:2,lean:-.07,hd:-.08,aF:[.2,.5,0],aB:[.15,.5,0]})};
 function talkPose(f,on){const b=f.ch.id==='gojo'?f.P.stance:TALKP[f.ch.id]||f.P.win,p=breathe(f,b),t=gameT*2.1+f.side*2;if(on){p.hd+=Math.sin(t*1.7)*.05;p.lean+=Math.sin(t)*.025;p.aB[0]+=Math.sin(t*1.3)*.1;p.tw=(p.tw||0)+Math.sin(t*.8)*.06;p.hy=(p.hy||0)+Math.sin(t*1.1)*.08;}return p;}
 
 /* ---------------- shots ---------------- */
@@ -24,13 +24,13 @@ function talkPose(f,on){const b=f.ch.id==='gojo'?f.P.stance:TALKP[f.ch.id]||f.P.
 function subsOf(lines){let t=0;return lines.map(l=>{const d=lineDur(l[1]),s=[l[0],l[1],t+.12,t+d-.06];t+=d;return s;});}
 function shotOf(lines,o){const subs=subsOf(lines),last=subs[subs.length-1],up=o.upd;
   return Object.assign({d:last[3]+.06,subs},o,{upd(u,t,S,dt){const s=subs.find(q=>t>=q[2]&&t<q[3]);for(const f of FTR){const on=!!s&&s[0]===f.ch.id;f.talk=on&&t-s[2]<s[1].length/46+.3?1:0;f.pose=talkPose(f,on);}POST.letter=1;if(up)up(u,t,S,dt);}});}
-const twoUp=ctx=>{const[a,b]=FTR;a.hide=0;b.hide=ctx.op?0:1;CU.at(a,ctx.op?-92:0,0,1);CU.at(b,92,0,-1);};
+const twoUp=ctx=>{const[a,b]=FTR;a.stow=b.stow=0;a.hide=0;b.hide=ctx.op?0:1;CU.at(a,ctx.op?-92:0,0,1);CU.at(b,92,0,-1);};
 const whoIs=(l,ctx)=>{const f=FTR.find(q=>q.ch.id===l[0]&&!q.hide);return f||FTR[0];};
-function bustShot(lines,ctx,k){return shotOf(lines,{enter(){twoUp(ctx);},upd(u){const f=whoIs(lines[0],ctx),d=f.face,h=CU.head(f),s=f.ch.h,o=opp(f);f.look=[.35,0];
+function bustShot(lines,ctx,k){return shotOf(lines,{enter(){twoUp(ctx);},exit(){for(const f of FTR)f.stow=0;},upd(u){const f=whoIs(lines[0],ctx),d=f.face,h=CU.head(f),s=f.ch.h,o=opp(f);f.look=[.35,0];
     if(!ctx.op){CU.glide([[h[0],h[1]+12*s,0],150*s,(.62+(k%2)*.3)*d,.03,.52],[[h[0],h[1]+10*s,0],136*s,(.42+(k%2)*.3)*d,.05,.52],E.ss(u));return;}
     // over the listener's shoulder
-    const oh=CU.head(o),s2=o.ch.h;CU.eye([oh[0]+(52-u*7)*d,Math.min(oh[1],h[1]+26)-9*s2,(48+u*5)*s2],[h[0]-6*d,h[1]+13*s,2],.46,.012*d);}});}
-function eyesShot(lines,ctx){return shotOf(lines,{enter(){twoUp(ctx);},upd(u){const f=whoIs(lines[0],ctx),d=f.face,h=CU.head(f),s=f.ch.h;f.look=[.5,0];f.pose=breathe(f,f.P.stance);const h2=CU.head(f);CU.glide([[h2[0]+4*d,h2[1]-1*s,2],66*s,.72*d,.02,.4,.05*d],[[h2[0]+4*d,h2[1]-1*s,2],54*s,.66*d,.02,.4,.03*d],E.o(u));},fx(S,t){eyeFlare(whoIs(lines[0],ctx),clamp((t-.3)*3,0,1)*.45,70);}});}
+    const oh=CU.head(o),s2=o.ch.h;o.stow=o.ch.wep==='none'?0:1;CU.eye([oh[0]+(52-u*7)*d,Math.min(oh[1],h[1]+26)-9*s2,(48+u*5)*s2],[h[0]-6*d,h[1]+13*s,2],.46,.012*d);}});}
+function eyesShot(lines,ctx){return shotOf(lines,{enter(){twoUp(ctx);},upd(u){const f=whoIs(lines[0],ctx),d=f.face,h=CU.head(f),s=f.ch.h;f.look=[.5,0];f.pose=breathe(f,f.P.stance);const h2=CU.head(f);CU.glide([[h2[0]+4*d,h2[1]+7*s,2],84*s,.72*d,.0,.4,.05*d],[[h2[0]+4*d,h2[1]+7*s,2],70*s,.66*d,.0,.4,.03*d],E.o(u));},fx(S,t){eyeFlare(whoIs(lines[0],ctx),Math.sin(clamp((t-.3)*2.2,0,1)*PI)*.3,46);}});}
 function lowShot(lines,ctx){return shotOf(lines,{enter(){twoUp(ctx);},upd(u){const f=whoIs(lines[0],ctx),d=f.face,h=CU.head(f),s=f.ch.h;f.look=[.5,.1];CU.eye([h[0]+lerp(118,104,u)*d,-16,lerp(120,108,u)],[h[0]-4*d,h[1]+34*s,0],.72,-.05*d);}});}
 function wideShot(lines,ctx){return shotOf(lines,{enter(){twoUp(ctx);CU.at(FTR[0],-150,0,1);CU.at(FTR[1],150,0,-1);},upd(u){for(const f of FTR)f.pose=breathe(f,f.P.stance);CU.glide([[0,-108,0],560,-.3,.05,.5],[[0,-108,0],500,.12,.05,.5],E.ss(u));}});}
 function vistaShot(){return{d:2.2,fin:.4,enter(){for(const f of FTR)f.hide=1;POST.letter=1;},upd(u){POST.letter=1;CU.glide([[-120,-170,-200],760,-.42,.08,.62],[[40,-130,-60],620,.1,.05,.6],E.ss(u));},exit(){for(const f of FTR)f.hide=0;}};}

@@ -74,7 +74,7 @@ function startMatch(c1,c2,stageId,mode){
   if(mode==='path'&&PATH.pending){const C=PATH.pending;PATH.pending=null;C.done=()=>{MUS.intense=1;resetRound(false);beginRoundCall();};playCine(C);}
   else introCine(()=>{beginRoundCall();});
 }
-function resetRound(full){
+function resetRound(full){for(const f of FTR)f.stow=0;
   PROJ.length=0;parts.length=0;effs.length=0;decals.length=0;timers.length=0;CALL.length=0;hitstop=0;GAME.slow=1;GAME.sl=0;FLASH=null;Object.assign(POST,POST0);POST.letter=0;cam.free=null;
   FTR.forEach((f,i)=>{Object.assign(f,{x:i?170:-170,y:0,z:0,vx:0,vy:0,ry:0,face:i?-1:1,hp:f.hpMax,red:f.hpMax,st:'idle',t:0,mv:null,ground:1,stun:0,kd:0,jug:0,inv:0,alpha:1,hot:0,
     combo:0,comboT:0,buf:[],ghosts:[],flash:0,shk:0,bt:0,thru:0,armor:0,guard:100,guardT:0,burst:0,exOn:0,ex:0,perfect:0,awayT:-9,wb:0,talk:0,hide:0});f.pose=copyPose(f.P.stance);f.lx=f.x;f.ly=0;resettle(f);
@@ -84,8 +84,8 @@ function resetRound(full){
 function beginRoundCall(){
   GAME.phase='ready';GAME.fighting=false;
   const last=FTR[0].wins===1&&FTR[1].wins===1;
-  GAME.ann={txt:last?'FINAL ROUND':'ROUND '+GAME.round,t:0,d:1.15,big:false};SFX.bell();
-  later(1.15,()=>{GAME.ann={txt:'FIGHT',t:0,d:.75,big:true};SFX.slash(.8);GAME.fighting=true;GAME.phase='fight';camPunch(.08);});
+  GAME.ann={txt:last?'FINAL ROUND':'ROUND '+GAME.round,t:0,d:1.25,big:false};SFX.bell();
+  later(1.25,()=>{GAME.ann={txt:'FIGHT',t:0,d:.75,big:true};SFX.slash(.8);GAME.fighting=true;GAME.phase='fight';camPunch(.08);});
 }
 /* the entrance: each fighter where the light finds them, then the camera swings out to the fight */
 function introCine(done){

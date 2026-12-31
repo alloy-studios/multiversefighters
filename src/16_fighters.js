@@ -146,7 +146,7 @@ DEF.grim=ch=>{Object.assign(ch,{two:[-36,16],tilt:.24,yaw0:.5});
   s.cut([...s.trunk,...s.uarm],rb,{off:2.6,y0:86,slv:33,fold:.7,neck:153,puff:(x,y,z,u)=>u>8?u*.05:0});s.layer(s.farm,rb,{off:2.8,h:1.35,bw:s.farm,mod:(d,x,y,z)=>{const u=s.armU(y,z);return Math.max(d-Math.max(0,(u-30)*.24)-Math.sin(u*.7)*.4,27-u,u-(50+hash(Math.floor(Math.atan2(x,z)*3))*4));}});
   s.cut([...s.pelvis,...s.thigh,...s.shin],dk,{off:1.8,y0:14,y1:100,fold:.6});s.boots('#0f1512',{top:16,sole:'#070a08'});s.belt('#5a5238',101,5,{off:3.6,g:.4});
   // the hood
-  s.layer([ball(4,[-2.2,166.5,0],[15,16.4,14],{k:6}),ball(4,[6.5,173,0],[9.5,8.5,9],{k:8}),cone(3,[-5,152,0],[-3,146,0],11,14,{k:8}),cone(4,[-14,172,0],[-22,163,0],7,2.5,{k:7})],rb,{h:1.35,bw:[s.head[0],s.head[1],s.neck[0],s.ribs[0]],soft:6,mod:(d,x,y,z)=>{const sh=Math.abs(d+1)-1.1,op=x>1?Math.hypot((y-164)/11.4,z/9.6)-1:9;return Math.max(sh-Math.sin(y*.5+z*.4)*.25,-op*9,144-y);}});
+  s.layer([ball(4,[-2.2,166.5,0],[15,16.4,14],{k:6}),ball(4,[6.5,173,0],[9.5,8.5,9],{k:8}),cone(3,[-5,152,0],[-3,146,0],11,14,{k:8}),cone(4,[-14,172,0],[-22,163,0],7,2.5,{k:7})],rb,{h:1.15,bw:[s.head[0],s.head[1],s.neck[0],s.ribs[0]],soft:6,mod:(d,x,y,z)=>{const sh=Math.abs(d+1.5)-1.7,op=x>1?Math.hypot((y-164)/11.4,z/9.6)-1:9;return Math.max(sh-Math.sin(y*.5+z*.4)*.25,-op*9,144-y);}});
   s.layer([ball(4,[-2.6,166,0],[13,14.6,12],{k:6})],'#060b08',{h:1.5,bone:4,line:0,mod:(d,x,y,z)=>Math.max(Math.abs(d)-.7,x-4,150-y)});
   // spine and lantern charms at the belt
   for(let i=0;i<4;i++)s.solid(GEO.sphere(2.6-i*.25,7,3,2.4),M4.trs(11.6,98-i*6.2,8-i*.4),bone,0,{g:.2});s.solid(GEO.lathe([[0,-4],[2.6,-3.6],[3,0],[2.6,3.6],[0,4.4]],8),M4.trs(9.5,88,-10),vc(gr,.9),0,{line:.6});
@@ -188,6 +188,8 @@ DEF.rin=ch=>{Object.assign(ch,{two:[-36,30],tilt:.12});
   const s=new Sculpt(ch,{fem:1,ms:.35,sw:.88,waist:.8,hip:1.02,leg:.98,arm:.84,jaw:.88}),sk='#f0c6ae',pk='#ff4db0',wh='#f4eef2',ro='#8e1f52';
   s.skinHead(sk);s.skinArms(sk,8,34);s.hands(sk,{sc:.84});s.layer([...s.thigh,...s.pelvis],sk,{h:1.25,g:.08,bw:s.thigh,mod:(d,x,y)=>Math.max(d,56-y,y-95)});
   s.cut([...s.trunk,...s.uarm],wh,{off:.8,y0:90,slv:8,fold:.12,neck:154,nr:5.2});s.layer(s.torso,ro,{off:1.7,h:1.2,g:.2,mod:(d,x,y,z)=>Math.max(d,101-y,y-127-Math.abs(z)*.2)});s.layer(s.ribs,pk,{off:1.7,h:1.15,g:.4,bw:s.torso,mod:(d,x,y,z)=>{const e=Math.abs(z)-(152-y)*.36-1;return Math.max(d,e,-e-2.2,126-y,y-151,-x);}});
+  // dark shorts to mid-thigh, under the skirt
+  s.layer([...s.pelvis,...s.thigh],'#4a1230',{off:1.5,h:1.15,g:.15,bw:[...s.pelvis,...s.thigh],mod:(d,x,y)=>Math.max(d,76-y,y-103)});
   s.layer([cone(3,[-1.4,149,0],[-.6,154.6,0],6.6,5.9,{k:2})],wh,{h:.95,bw:s.neck});s.belt(pk,103,3,{off:2.4,g:.5});s.solid(GEO.lathe([[0,-1],[3,-1],[3.4,0],[0,1]],6,1),M4.trs(11.6,103,0,0,0,-PI/2),'#ffd46a',0,{g:1});
   // sleeves that start at the elbow
   s.layer(s.farm,wh,{off:.9,h:1.25,bw:s.farm,mod:(d,x,y,z)=>{const u=s.armU(y,z);return Math.max(d-Math.max(0,(u-33)*.2),31-u,u-55);}});s.layer(s.farm,pk,{off:1.2,h:1.05,bw:s.farm,line:.5,mod:(d,x,y,z)=>{const u=s.armU(y,z);return Math.max(d-Math.max(0,(u-33)*.2),52.8-u,u-55.4);}});
@@ -199,7 +201,7 @@ DEF.rin=ch=>{Object.assign(ch,{two:[-36,30],tilt:.12});
   s.spike(s.H(1,179.5,1),[.5,.8,.2],8,1.1,'#ff78c4',{bend:[.3,-1.2,0]});
   for(const q of[1,-1]){s.solid(GEO.sphere(3.4,8),M4.trs(-5.5,174,q*9.6),ro,4,{g:.5});for(let i=0;i<5;i++){const a=i/5*TAU;s.solid(GEO.sphere(1.7,6,1.7,.7),M4.trs(-3.6+Math.cos(a)*2.3,175+Math.sin(a)*2.3,q*11.4),i%2?'#ffd9ee':'#ffffff',4,{line:.4});}
     s.cloth.push({b:4,p:[-7,174,q*10.4],dir:[-.45,-.5,q*.75],n:11,len:68,r:[3.4,.5],bulge:2,sq:.72,col:'#ff78c4',col2:'#ffc4e8',curl:.7,stiff:.035,grav:820,mat:[1,.6,1,0]});}
-  s.cloth.push({ring:ringOf(0,101,10.4,12.4,0,TAU*17/18,18,{out:1.1}),close:1,n:4,len:23,col:pk,col2:ro,lining:'#ffe4f2',trim:wh,stiff:.2,grav:640,flare:.9},{b:0,p:[-10.6,103,3],dir:[-.6,-1,.3],n:8,len:46,r:[2.6,3.4],flat:1,col:ro,col2:pk,wind:1.6},{b:0,p:[-10.6,103,-3],dir:[-.6,-1,-.3],n:8,len:46,r:[2.6,3.4],flat:1,col:ro,col2:pk,wind:1.6});
+  s.cloth.push({ring:ringOf(0,101,10.4,12.4,0,TAU*17/18,18,{out:1.1}),close:1,n:4,len:25,col:pk,col2:ro,lining:'#a8286a',trim:wh,stiff:.34,grav:980,wind:.4,flare:.8},{b:0,p:[-10.6,103,3],dir:[-.6,-1,.3],n:8,len:46,r:[2.6,3.4],flat:1,col:ro,col2:pk,wind:1.6},{b:0,p:[-10.6,103,-3],dir:[-.6,-1,-.3],n:8,len:46,r:[2.6,3.4],flat:1,col:ro,col2:pk,wind:1.6});
   // the spear, a petal for a blade
   s.shaft(35,-40,96,1.2,'#8e2458','#c0407e',17,{g:.4});s.shaft(35,96,112,1.45,'#ffd46a','#e8b84a',4,{g:.9});s.shaft(35,-48,-40,1.4,'#ffd46a','#e8b84a',4,{g:.9});s.solid(GEO.blade([[112,0,1.4,1],[117,0,4.6,1.1],[124,0,4,1],[134,0,2.2,.7],[145,0,.1,.1]]),null,'#e6e2ec',35,{g:1});s.solid(GEO.blade([[114,0,.8,1.35],[126,0,.9,1.3],[141,0,.1,.3]]),null,vc(pk,.95),35,{line:0});
   s.solid(GEO.lathe([[1.4,-3],[3,0],[1.4,3]],8),M4.trs(111,0,0,0,0,-PI/2),'#ffd46a',35,{g:1});s.solid(GEO.lathe([[1.3,0],[2.4,3],[.1,9]],7),M4.trs(-47,0,0,0,0,PI/2),'#ffd46a',35,{g:1});

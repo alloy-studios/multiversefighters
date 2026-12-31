@@ -11,7 +11,7 @@
 const GOJO_BLUE='#3a78ff',GOJO_RED='#ff2d40',GOJO_PURPLE='#b04dff';
 ROSTER.push({id:'gojo',name:'GOJO',title:'The Strongest',col:'#8fdcff',
   h:1.1,w:.9,hair:'gojo',blindfold:1,collar:1,lashes:1,eyes:'six',wep:'none',stance:'gojo',move:'walk',stage:'storm',
-  hp:1000,spd:1.1,pow:1.13,
+  hp:1040,spd:1.1,pow:1.13,
   bio:'Wears a blindfold because he sees too much. Fights with his hands in his pockets.'});
 SPECIAL.gojo={kind:'limited',from:'2026-09-26',to:'2026-10-27',keep:1};
 SNAMES.gojo=['BLUE','RED','INFINITY'];ULT_NAMES.gojo='HOLLOW PURPLE';ULT_NOTE.gojo='BELOW 35% HEALTH:  DOMAIN EXPANSION';

@@ -95,6 +95,7 @@ function solveRig(R,f,dt,o){
     if(s==='B'&&wB){const g=hp(0,8.2,2.6);F[36]=frX(g,wB,[-wB[1],wB[0],0]);}
   }
   if(!F[35])F[35]=F[7];if(!F[36])F[36]=F[10];
+  if(f.stow)F[35]=[F[35][0],F[35][1],F[35][2],0,0,0,0,0,0,0,0,0];   // put away: for a camera that would look straight through it
   for(const[s,L,t0,sg]of[['F',K.lF,11,1],['B',K.lB,14,-1]]){const hj=at(0,J['hj'+s]),hi=clamp((-L.a[1]/S-26)/34,0,1),a=u2(L.a);a[2]=sg*lerp(ch.wide||11.5,3.5,hi)*S+(s==='F'?po.lzF||0:po.lzB||0)*S;
     const kn=u2(L.k),m=[(hj[0]+a[0])/2,(hj[1]+a[1])/2,0],d=vsub(kn,m),st=clamp(vlen(d)/(16*S),0,1),dn=vnorm(d),pole=[dn[0]*st+.35*(1-st)+.02,dn[1]*st,sg*(.24+.1*(1-hi))],q=ik3(hj,a,44*S,44*S,pole),front=q[2];
     F[t0]=frY(hj,vnorm(vsub(q[0],hj)),front);F[t0+1]=frY(q[0],vnorm(vsub(q[1],q[0])),front);
