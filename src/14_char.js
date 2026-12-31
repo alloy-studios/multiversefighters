@@ -51,7 +51,9 @@ void main(){
   float l=dot(N,normalize(uKeyD.xyz))*.5+.5+(1.-max(dot(N,Vd),0.))*.35+em;o=vec4(l>.86?uTint.rgb:uAcc.rgb,1.);return;}
  if(uFx.w>.5){ // afterimage and aura: only the edge glows
   float f=1.-max(dot(N,Vd),0.);o=vec4(uAcc.rgb*(pow(f,1.6)*1.5+.1)*uFx.x,0.);return;}
- vec3 L=normalize(uKeyD.xyz);float sh=shadowAt(vW,N),nl=dot(N,L)*.5+.5;
+ vec3 L=normalize(uKeyD.xyz);float sh=shadowAt(vW,N);
+ if(pid==1){L=normalize(L+Vd*1.15);sh=mix(sh,1.,.75);}   // the light always finds a face, whichever way they stand
+ float nl=dot(N,L)*.5+.5;
  float li=nl-(1.-ao)*.34,w=.022;
  float lit=smoothstep(.52-w,.52+w,li)*sh,mid=smoothstep(.25-w*1.6,.25+w*1.6,li+(sh-.5)*.06);
  vec3 amb=mix(uAmbG.rgb,uAmbS.rgb,N.y*.5+.5);

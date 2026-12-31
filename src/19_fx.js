@@ -12,10 +12,10 @@ out vec2 q;out vec4 vA,vB,vP;out vec3 vW;void main(){vec2 k=vec2((gl_VertexID&1)
 const FS_FX=`in vec2 q;in vec4 vA,vB,vP;in vec3 vW;out vec4 o;${GLSL_NOISE}
 #define PIi 3.14159265
 mat2 rt(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
-void main(){int k=int(vP.x+.5);float t=vP.y,sd=vP.z,e=vP.w,r=length(q),an=atan(q.y,q.x),a=0.;vec3 c=vA.rgb,c2=vB.rgb,w=vec3(1.);float add=vB.a,T=uTime;
+void main(){int k=int(vP.x+.5);float t=vP.y,sd=vP.z,e=vP.w,r=length(q),an=atan(q.y,q.x),a=0.;vec3 c=vA.rgb,c2=vB.rgb,w=vec3(1.);float add=vB.a,T=uTime,gy=fwidth(vW.y);
  if(k==0){a=exp(-r*r*4.2)-.015;c=mix(c,c2,exp(-r*r*18.));}
  else if(k==1){float u=q.x*.5+.5;float w2=mix(.9,.12,e)*(1.-pow(abs(q.x),mix(2.,1.3,e)));float d=abs(q.y)/max(w2,.001);a=smoothstep(1.,.0,d)*smoothstep(0.,.2,1.-abs(q.x));c=mix(c,c2,smoothstep(.55,.0,d));}
- else if(k==2){vec2 p=q*1.7;float n=fbm3(vec3(p*1.4+sd*7.,sd*3.+T*.12+t*.9));float b=fbm3(vec3(p*1.4+vec2(.35,.4)+sd*7.,sd*3.+T*.12+t*.9));a=smoothstep(1.,.15,r+(n-.5)*1.15)*smoothstep(0.,.35,n+.22-t*.55);float l=clamp(.55+(n-b)*2.6+q.y*.18,0.,1.);c=mix(c,c2,l);}
+ else if(k==2){vec2 p=q*1.7;float n=fbm3(vec3(p*1.4+sd*7.,sd*3.+T*.12+t*.9));float b=fbm3(vec3(p*1.4+vec2(.35,.4)+sd*7.,sd*3.+T*.12+t*.9));a=smoothstep(1.,.15,r+(n-.5)*1.15)*smoothstep(0.,.35,n+.22-t*.55);float l=clamp(.55+(n-b)*2.6+q.y*.18,0.,1.);c=mix(c,c2,l);if(gy>.0004)a*=smoothstep(0.,30.,vW.y);}
  else if(k==3){float w2=max(e,.02);float d=abs(r-(1.-w2*1.2))/w2;a=smoothstep(1.,0.,d);a*=.55+.45*vn2(vec2(an*5.+sd*9.,sd+t*3.));c=mix(c,c2,smoothstep(.5,.0,d));}
  else if(k==4){float n=0.;float m=floor(7.+e*6.);float s=an/(2.*PIi)*m+sd*7.;float f=abs(fract(s)-.5)*2.;float L=.45+.55*h11(floor(s)+sd*31.);float d=f/(.52*max(1.-r/L,0.)+.001);a=smoothstep(1.,.2,d)*step(r,L)+exp(-r*r*22.);c=mix(c,c2,smoothstep(.75,.1,d)+exp(-r*r*18.));}
  else if(k==5){ // a cut hanging in the air: sweeps in, burns out from the tail

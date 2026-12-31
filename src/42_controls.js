@@ -47,36 +47,31 @@ function ctlAct(){const r=CTL.row;
   if(r===ACTS.length){setKeys(CTL.col?KEY_SHARED:KEY_SOLO);saveKeys();CTL.msg=CTL.col?'TWO ON ONE KEYBOARD':'ONE PLAYER LAYOUT';CTL.msgT=2;SFX.pick();return;}
   closeControls();}
 function drawControls(){
-  const S=US(),W=V.W,H=V.H;X.setTransform(1,0,0,1,0,0);
-  if(GAME.scene==='controls'){X.fillStyle='#050507';X.fillRect(0,0,W,H);}else{X.fillStyle='rgba(0,0,0,.84)';X.fillRect(0,0,W,H);}
-  txt('CONTROLS',W*.1,H*.13,28,{w:200,track:2});
-  txt('EACH PLAYER CAN PUT EVERY ACTION ON ANY KEY.  SAVED ON THIS DEVICE.',W*.1,H*.13+22*S,8,{w:600,track:2,c:'#77778a'});
-  const x0=W*.1,c1=W*.34,c2=W*.56,cw=W*.2,y0=H*.25,gy=Math.min(25*S,H*.052);CTL.hit=[];
-  txt('PLAYER 1',c1,y0-14*S,9,{w:700,track:2,c:'#e8e8f0'});txt('PLAYER 2',c2,y0-14*S,9,{w:700,track:2,c:'#e8e8f0'});
-  ACTS.forEach(([a,lab],i)=>{const y=y0+(i+1)*gy;txt(lab,x0,y,9.5,{w:500,track:2,c:CTL.row===i?'#fff':'#9a9aa8'});
-    for(let p=0;p<2;p++){const cx=p?c2:c1,on=CTL.row===i&&CTL.col===p,bx=cx-8*S,by=y-gy*.68;CTL.hit.push({x:bx,y:by,w:cw,h:gy*.9,row:i,col:p});
-      if(on){X.fillStyle=CTL.listen?'rgba(255,255,255,.16)':'rgba(255,255,255,.07)';X.fillRect(bx,by,cw,gy*.9);X.fillStyle='#fff';X.fillRect(bx,by,2*S,gy*.9);}
-      const label=on&&CTL.listen?((performance.now()/400|0)%2?'PRESS A KEY':''):kn(p,a,true);
-      txt(label,cx,y,10,{w:on?600:400,track:1,c:on?'#fff':'#c8c8d4'});}});
-  const yb=y0+(ACTS.length+1.9)*gy;
-  ['ONE PLAYER LAYOUT','TWO ON ONE KEYBOARD'].forEach((t,p)=>{const cx=p?c2:c1,on=CTL.row===ACTS.length&&CTL.col===p,bx=cx-8*S,by=yb-gy*.68;CTL.hit.push({x:bx,y:by,w:cw,h:gy*.9,row:ACTS.length,col:p});
-    const cur=sameKeys(p?KEY_SHARED:KEY_SOLO,0)&&sameKeys(p?KEY_SHARED:KEY_SOLO,1);
-    X.strokeStyle=on?'#fff':'rgba(255,255,255,.22)';X.lineWidth=1;X.strokeRect(bx,by,cw,gy*.9);if(on){X.fillStyle='rgba(255,255,255,.08)';X.fillRect(bx,by,cw,gy*.9);}
-    txt(t,cx,yb-gy*.68+gy*.58,8.5,{w:600,track:2,c:on?'#fff':cur?'#d8d8e4':'#8a8a98'});if(cur)txt('IN USE',cx,yb+gy*.62,6.5,{w:700,track:2,c:'#6f6f80'});});
-  txt('LAYOUTS',x0,yb-gy*.68+gy*.58,9.5,{w:500,track:2,c:CTL.row===ACTS.length?'#fff':'#9a9aa8'});
-  const yk=yb+gy*1.45,onB=CTL.row===ACTS.length+1;CTL.hit.push({x:x0-8*S,y:yk-gy*.68,w:cw*.6,h:gy*.9,row:ACTS.length+1,col:0});
-  if(onB){X.fillStyle='#fff';X.fillRect(x0-18*S,yk-9.5*S*.42,6*S,1.5*S);}txt('BACK',x0,yk,10,{w:onB?600:400,track:2,c:onB?'#fff':'#9a9aa8'});
-  // what the layouts are, and gamepads
-  const nx=W*.79,ny=y0;txt('ONE PLAYER',nx,ny,8,{w:700,track:2,c:'#c8c8d4'});
-  txt('W A S D  ·  J K L  ·  I  ·  U',nx,ny+14*S,8,{w:500,track:1,c:'#8a8a98'});txt('P2  ARROWS  ·  NUMPAD 1-5',nx,ny+27*S,8,{w:500,track:1,c:'#8a8a98'});
-  txt('TWO ON ONE KEYBOARD',nx,ny+50*S,8,{w:700,track:2,c:'#c8c8d4'});
-  txt('P1  W A S D  ·  F G H  ·  R  ·  T',nx,ny+64*S,8,{w:500,track:1,c:'#8a8a98'});txt('P2  ARROWS  ·  K L ;  ·  O  ·  P',nx,ny+77*S,8,{w:500,track:1,c:'#8a8a98'});
-  txt('GAMEPADS',nx,ny+100*S,8,{w:700,track:2,c:'#c8c8d4'});txt('PAD 1 PLAYS P1, PAD 2 PLAYS P2',nx,ny+114*S,8,{w:500,track:1,c:'#8a8a98'});
-  txt('A JUMP  X LIGHT  Y HEAVY  B SPECIAL',nx,ny+127*S,8,{w:500,track:1,c:'#8a8a98'});txt('RB THROW  RT ULTIMATE  LB DASH',nx,ny+140*S,8,{w:500,track:1,c:'#8a8a98'});
-  if(CTL.msgT>0)txt('SWITCHED TO  '+CTL.msg,W*.1,H-46*S,9,{w:700,track:2,c:'#fff',a:Math.min(1,CTL.msgT*2)});
-  txt(CTL.listen?'PRESS THE NEW KEY   ·   ESC  CANCEL':'↑ ↓ ← →  CHOOSE   ·   ENTER  CHANGE   ·   ESC  BACK',W/2,H-22*S,8.5,{w:500,al:'center',track:1,c:'#666'});
+  const S=US(),W=V.W,H=V.H,pc=['#ff2a40','#38dff0'];ui0();
+  if(GAME.scene==='controls'){X.fillStyle='rgba(4,4,8,.3)';X.fillRect(0,0,W,H);shade('l',.95,1.05);}else{X.fillStyle='rgba(4,4,8,.86)';X.fillRect(0,0,W,H);}
+  const x0=W*.05,c1=x0+150*S,cw=Math.min(210*S,W*.2),c2=c1+cw+14*S,y0=H*.215,gy=Math.min(34*S,(H*.52)/ACTS.length),rh=gy*.86;CTL.hit=[];
+  txt('CONTROLS',x0,H*.105,40,{w:900,it:1,track:.6,sh:1});txt('ANY ACTION ON ANY KEY, FOR BOTH PLAYERS. KEPT ON THIS DEVICE.',x0+2*S,H*.105+20*S,11,{w:600,track:1,c:'#b9bccb',sh:1});
+  [c1,c2].forEach((cx,p)=>{slab(cx,y0-20*S,cw,3*S,1*S,pc[p]);txt('PLAYER '+(p+1),cx+4*S,y0-27*S,14,{w:900,it:1,track:1,sh:1});});
+  const cap=(t,x,y,on)=>{const w=txtW(t,12,{w:800})+16*S;slab(x,y+rh*.14,w,rh*.72,2.5*S,on?'#08080e':'rgba(255,255,255,.17)');txt(t,x+w/2+1*S,y+rh*.5+4.4*S,12,{w:800,al:'center',c:on?'#ffffff':'#f0f1f6'});return w+6*S;};
+  ACTS.forEach(([a,lab],i)=>{const y=y0+i*gy,row=CTL.row===i;txt(lab,x0,y+rh*.5+4.6*S,13,{w:row?900:700,it:1,track:1.2,c:row?'#ffffff':'#b4b7c6',sh:1});
+    for(let p=0;p<2;p++){const cx=p?c2:c1,on=row&&CTL.col===p,k=5*S;CTL.hit.push({x:cx,y,w:cw,h:rh,row:i,col:p});
+      slab(cx,y,cw,rh,k,on?'rgba(255,255,255,.95)':i%2?'rgba(10,10,18,.5)':'rgba(10,10,18,.66)');if(on)slab(cx-7*S,y,4*S,rh,k,pc[p]);
+      if(on&&CTL.listen){txt('PRESS A KEY',cx+14*S,y+rh*.5+4.6*S,12.5,{w:900,it:1,track:1,c:pc[p],a:(performance.now()/300|0)%2?1:.35});continue;}
+      let x=cx+12*S;for(const c of (p?K2:K1)[a])x+=cap(keyName(c),x,y,on);}});
+  const yb=y0+ACTS.length*gy+20*S,big=(t,x,y,w,on,note)=>{slab(x,y,w,rh,5*S,on?'rgba(255,255,255,.95)':'rgba(10,10,18,.66)');txt(t,x+14*S,y+rh*.5+4.6*S,12.5,{w:on?900:700,it:1,track:1,c:on?'#08080e':'#d5d8e4'});if(note)txt(note,x+w-10*S,y+rh*.5+4*S,9,{w:900,it:1,al:'right',track:1,c:on?'#c01028':'#ffd36a'});};
+  txt('READY LAYOUTS',x0,yb+rh*.5+4.6*S,13,{w:CTL.row===ACTS.length?900:700,it:1,track:1.2,c:CTL.row===ACTS.length?'#ffffff':'#b4b7c6',sh:1});
+  ['ONE PLAYER','TWO, ONE KEYBOARD'].forEach((t,p)=>{const cx=p?c2:c1,on=CTL.row===ACTS.length&&CTL.col===p;CTL.hit.push({x:cx,y:yb,w:cw,h:rh,row:ACTS.length,col:p});
+    const cur=sameKeys(p?KEY_SHARED:KEY_SOLO,0)&&sameKeys(p?KEY_SHARED:KEY_SOLO,1);big(t,cx,yb,cw,on,cur?'IN USE':'');});
+  const yk=yb+gy+8*S,onB=CTL.row===ACTS.length+1;CTL.hit.push({x:c1,y:yk,w:cw,h:rh,row:ACTS.length+1,col:0});big('BACK',c1,yk,cw,onB,'');
+  if(CTL.msgT>0)txt('NOW USING  '+CTL.msg,c2+14*S,yk+rh*.5+4.6*S,12,{w:800,it:1,track:1,a:Math.min(1,CTL.msgT*2),sh:1});
+  // gamepads and the ready layouts, spelled out
+  if(W>980*S){const nx=c2+cw+44*S;let y=y0-27*S;const head=t=>{txt(t,nx,y,12,{w:900,it:1,track:1,sh:1});y+=19*S;},line=(k,t)=>{const kw=txtW(k,10.5,{w:800})+12*S;slab(nx,y-11*S,kw,15*S,2*S,'rgba(255,255,255,.16)');txt(k,nx+kw/2+1*S,y,10.5,{w:800,al:'center'});txt(t,nx+kw+8*S,y,11,{w:600,c:'#c6c8d4',sh:1});y+=20*S;};
+    head('TWO ON ONE KEYBOARD');line('W A S D','PLAYER 1 MOVES');line('F G H','LIGHT, HEAVY, SPECIAL');line('R   T','THROW, ULTIMATE');y+=4*S;line('← ↑ ↓ →','PLAYER 2 MOVES');line('K L ;','LIGHT, HEAVY, SPECIAL');line('O   P','THROW, ULTIMATE');y+=14*S;
+    head('GAMEPADS');line('A','JUMP');line('X  Y  B','LIGHT, HEAVY, SPECIAL');line('RB  RT','THROW, ULTIMATE');line('LB','DASH');}
+  hints(CTL.listen?[['ESC','CANCEL']]:[['↑ ↓ ← →','CHOOSE'],['ENTER','CHANGE'],['ESC','BACK']],{y:14});
 }
-function sceneControls(rdt){drawControls();ctlInput(rdt);}
+/* the fighter from the title keeps moving behind the page */
+function sceneControls(rdt){showOff(rdt,TITLE.id,{side:.34});drawControls();ctlInput(rdt);}
 function ctlInput(rdt){
   CTL.msgT=Math.max(0,CTL.msgT-(rdt||0));
   if(CTL.listen){for(const c of PRESS){if(c==='Escape'){CTL.listen=false;SFX.ui();break;}

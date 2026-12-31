@@ -24,7 +24,7 @@ void main(){if(uK.y>0.&&vW.y>2.&&distance(uCam.xyz,vW)<uK.y)discard;vec3 N=norma
  c*=.74;c=mix(c,a*(1.+2.3*uK.x),em);o=vec4(fogged(c,vW),1.);}`;
 const VS_GROUND=`layout(location=0) in vec3 aP;out vec3 vW;void main(){vW=aP;gl_Position=uVP*vec4(aP,1.);}`;
 /* the floor. uG: type, wetness, reflection on/off, glow; three colours */
-const FS_GROUND=`in vec3 vW;out vec4 o;uniform vec4 uG,uC0,uC1,uC2,uV;uniform sampler2D uRf;${GLSL_NOISE}${GLSL_LIT}
+const FS_GROUND=`in vec3 vW;out vec4 o;uniform vec4 uG,uC0,uC1,uC2,uV,uHz;uniform sampler2D uRf;${GLSL_NOISE}${GLSL_LIT}
 vec2 tile(vec2 p,vec2 s,float g){p.x+=step(1.,mod(p.y/s.y,2.))*s.x*.5;vec2 q=abs(fract(p/s)-.5)*s;float e=min(s.x*.5-q.x,s.y*.5-q.y);return vec2(smoothstep(0.,g,e),h21(floor(p/s)));}
 void main(){vec2 p=vW.xz;float ty=uG.x;vec3 a;vec3 N=vec3(0.,1.,0.);float gl=.1,em=0.;vec3 ec=vec3(0.);float n=fbm2(p*.012),n2=fbm2(p*.06+7.);float dist=length(uCam.xyz-vW),dt=1.-smoothstep(500.,1900.,dist);
  if(ty<.5){vec2 t=tile(p,vec2(150.,92.),3.4);a=mix(uC1.rgb,uC0.rgb,t.x)*(.74+.4*t.y+.35*(n2-.5));a=mix(a,uC2.rgb,smoothstep(.56,.74,n)*.6);N.xz+=(vec2(vn2(p*.09),vn2(p*.09+31.))-.5)*.1*dt;gl=.5+.3*t.y;}
@@ -37,7 +37,7 @@ void main(){vec2 p=vW.xz;float ty=uG.x;vec3 a;vec3 N=vec3(0.,1.,0.);float gl=.1,
  float sp=pow(max(dot(N,normalize(L+Vd)),0.),mix(20.,160.,wet));c+=uKeyC.rgb*sp*sh*mix(.08,1.3,wet);
  float fr=pow(1.-max(dot(N,Vd),0.),4.);vec3 rf=uFogC.rgb*.9+uHaze.rgb*.12;if(uG.z>.5){vec2 q=gl_FragCoord.xy/uMisc.xy+N.xz*vec2(.35,.6)*.6;rf=texture(uRf,clamp(q,.002,.998)).rgb;}
  c=mix(c,rf,clamp((.12+.88*fr)*wet*uG.w,0.,.92));c+=ec*em*(2.2+sin(uTime*1.7+n*20.)*.6);
- o=vec4(fogged(c,vW),1.);}`;
+ c=fogged(c,vW);float hz=smoothstep(700.,2600.,dist);o=vec4(mix(c,uHz.rgb,hz*hz*uHz.a),1.);}`;
 const FS_SKY=`in vec2 vUV;out vec4 o;uniform mat4 uIV;uniform vec4 uSk[7];uniform vec4 uSu,uSuC,uCl,uClC,uClD,uSt;${GLSL_NOISE}
 void main(){vec4 a=uIV*vec4(vUV*2.-1.,-1.,1.),b=uIV*vec4(vUV*2.-1.,1.,1.);vec3 d=normalize(b.xyz/b.w-a.xyz/a.w);float h=clamp(1.-d.y*uSt.w,0.,1.);vec3 c=uSk[0].rgb;for(int i=1;i<7;i++)c=mix(c,uSk[i].rgb,smoothstep(uSk[i-1].a,uSk[i].a,h));
  vec3 S=normalize(uSu.xyz);float m=dot(d,S);
@@ -242,7 +242,7 @@ function stageDraw(){
   const D=STG.D,c=STG.c,rf=D.refl&&QUAL.lvl<3&&RT.refl;
   drawSky(D);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.frontFace(gl.CCW);
   let u=useProg(PG.st);stageU(u);gl.disable(gl.CULL_FACE);if(c.far)drawMesh(c.far);drawMesh(c.near);stageMovers(PG.st);
-  u=useProg(PG.gr);const g=D.grd,c0=hx(g[2]).map(v=>v/255),c1=hx(g[3]).map(v=>v/255),c2=hx(g[4]).map(v=>v/255);gl.uniform4f(u.uG,g[0],g[1],rf?1:0,g[5]||.7);gl.uniform4f(u.uC0,c0[0],c0[1],c0[2],1);gl.uniform4f(u.uC1,c1[0],c1[1],c1[2],1);gl.uniform4f(u.uC2,g[0]===4?Math.pow(c2[0],2.2):c2[0],g[0]===4?Math.pow(c2[1],2.2):c2[1],g[0]===4?Math.pow(c2[2],2.2):c2[2],1);
+  u=useProg(PG.gr);const g=D.grd,c0=hx(g[2]).map(v=>v/255),c1=hx(g[3]).map(v=>v/255),c2=hx(g[4]).map(v=>v/255);gl.uniform4f(u.uG,g[0],g[1],rf?1:0,g[5]||.7);gl.uniform4f(u.uC0,c0[0],c0[1],c0[2],1);gl.uniform4f(u.uC1,c1[0],c1[1],c1[2],1);{let hs=D.sky[0];for(const s of D.sky)if(s[1]<=1)hs=s;const h=lin(hs[0]);gl.uniform4f(u.uHz,h[0],h[1],h[2],D.hz===undefined?1:D.hz);}gl.uniform4f(u.uC2,g[0]===4?Math.pow(c2[0],2.2):c2[0],g[0]===4?Math.pow(c2[1],2.2):c2[1],g[0]===4?Math.pow(c2[2],2.2):c2[2],1);
   if(rf)bindT(u.uRf,RT.refl.t,5);else{gl.uniform1i(u.uRf,5);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,RT.bl[0].t);}gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,RT.sh.t);gl.uniform1i(u.uShM,4);drawMesh(c.gr);gl.enable(gl.CULL_FACE);
 }
 /* wet ground and water: the world drawn upside down, half size, before the real thing */

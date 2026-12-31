@@ -66,7 +66,7 @@ function startMatch(c1,c2,stageId,mode){
   GAME.mode=mode;GAME.scene='fight';GAME.demo=false;GAME.round=1;GAME.over=false;GAME.paused=false;GAME.ann=null;GAME.fade=1;SCENEFX=null;
   FTR=[mkFighter(c1,0,'human'),mkFighter(c2,1,mode==='pvp'?'human':mode==='train'?'dummy':'cpu')];
   FTR[1].aiLvl=mode==='path'?pathLvl():GAME.diff;
-  if(!STG||STG.id!==stageId||!STG.c)loadStage(stageId);else lightStage();ambStart(stageId);musStart();MUS.intense=1;
+  if(!STG||STG.id!==stageId||!STG.c)loadStage(stageId);else lightStage();ambStart(stageId);MUS.intense=1;musStart(stageId);
   resetRound(true);
   if(mode==='train'){GAME.fighting=true;GAME.phase='fight';fightCam(0,1);return;}
   GAME.fighting=false;GAME.phase='intro';
@@ -242,7 +242,8 @@ function sceneSelect(rdt){
     if(on1||on2)slab(x-1*S,y-3*S,tw-3*S,th+6*S,sk,on1&&on2?'#ffffff':on1?ch.col:'#ffffff');face2(ch.id,x+2*S,y,tw-9*S,th,sk,{dark:sp.lock,a:on1||on2?1:.62,z:1.05});
     if(sp.lock)txt('?',x+tw/2,y+th*.62,30,{w:900,it:1,al:'center',c:'#8a8ea0'});
     if(sp.badge&&!sp.lock)slab(x+2*S,y+th-13*S,tw-9*S,13*S,1.5*S,ch.col),txt(sp.live?sp.note:sp.badge,x+tw/2-3*S,y+th-3.5*S,7.5,{w:800,al:'center',track:.4,c:'#08080c'});
-    if(on1)txt(pvp?'P1':'YOU',x+(on2?tw*.3:tw/2),y-8*S,11,{w:900,it:1,al:'center',c:mixC(ch.col,'#ffffff',.3),sh:1});if(on2)txt(pvp?'P2':GAME.mode==='train'?'DUMMY':'CPU',x+(on1?tw*.75:tw/2),y-8*S,11,{w:900,it:1,al:'center',sh:1});});
+    const tag=(t,c,r)=>{const w=txtW(t,9.5,{w:900,it:1})+10*S,tx=r?x+tw-7*S-w-1*S:x+sk-1*S;slab(tx,y,w,14*S,1.8*S,c);txt(t,tx+w/2,y+10.6*S,9.5,{w:900,it:1,al:'center',c:'#08080e'});};
+    if(on1)tag(pvp?'P1':'YOU',ch.col,0);if(on2)tag(pvp?'P2':GAME.mode==='train'?'DUMMY':'CPU','#ffffff',on1||pvp);});
   const big=(ch,x,y,al,lock,sz)=>{txt(lock?'? ? ?':ch.name,x,y,sz,{w:900,it:1,al,track:.4,sh:1});txt((lock?spec(ch).note:ch.title).toUpperCase(),x,y+18*S,11,{w:800,al,track:1.6,c:mixC(ch.col,'#ffffff',.3),sh:1});};
   if(pvp&&step<2){big(a,W*.05,y0-34*S,'left',la,42);big(b,W*.95,y0-34*S,'right',lb,42);if(PICK.l1)txt('READY',W*.05,y0-84*S,16,{w:900,it:1,track:2,c:a.col,sh:1});if(PICK.l2)txt('READY',W*.95,y0-84*S,16,{w:900,it:1,al:'right',track:2,c:b.col,sh:1});}
   else if(step<2){const ch=foc,sp=spec(ch),x=W*.6;let y=H*.15;big(ch,x,y,'left',sp.lock,46);y+=46*S;
@@ -253,7 +254,7 @@ function sceneSelect(rdt){
   const rows=GAME.mode==='cpu'?['diff','stage','go']:['stage','go'];
   if(step===2){const sid=PICK.stage<0?'AUTO':STAGES[STAGE_IDS[PICK.stage]].name,lab={diff:'◀   '+AIL[GAME.diff].name+'   ▶',stage:'◀   '+sid+'   ▶',go:'FIGHT'},x=W*.68;big(a,W*.05,H*.18,'left',0,34);txt('VS',W*.05+4*S,H*.18+44*S,16,{w:900,it:1,c:'#c9ccda',sh:1});big(b,W*.05,H*.18+80*S,'left',0,34);
     menuItems(rows.map(r=>lab[r]),x,H*.32,20,46,'left',{w:300,col:a.col});}
-  hints(step===2?[['↑ ↓','CHOOSE'],['← →','CHANGE'],['ENTER','CONFIRM'],['ESC','BACK']]:pvp?[['P1',kn(0,'l')+' '+kn(0,'r')+'  +  '+kn(0,'L')],['P2',kn(1,'l')+' '+kn(1,'r')+'  +  '+kn(1,'L')],['ESC','BACK'],['','KEYS: TITLE > CONTROLS']]:[['← →','CHOOSE'],['ENTER','CONFIRM'],['ESC','BACK']],{y:14});
+  hints(step===2?[['↑ ↓','CHOOSE'],['← →','CHANGE'],['ENTER','CONFIRM'],['ESC','BACK']]:pvp?[['P1',kn(0,'l')+' '+kn(0,'r')+'  +  '+kn(0,'L')],['P2',kn(1,'l')+' '+kn(1,'r')+'  +  '+kn(1,'L')],['ESC','BACK'],['','KEYS ARE UNDER TITLE  /  CONTROLS']]:[['← →','CHOOSE'],['ENTER','CONFIRM'],['ESC','BACK']],{y:14});
   // input
   const nv=nav(pvp&&step<2),locked=i=>spec(L[i]).lock,act=k=>{SELS[k].act=1;SELS[k].at=0;SFX.pick();SFX.slash(.8);};
   if(nv.back){SFX.ui();if(step>0&&!pvp){PICK.step--;SELS[0].act=0;SELS[1].act=0;}else if(pvp&&step===2){PICK.step=0;PICK.l1=PICK.l2=false;SELS[0].act=SELS[1].act=0;}else{GAME.scene='title';MENU.sel=1;STG=null;showOff.id=null;TITLE.t=0;TITLE.idle=0;return;}}
@@ -310,7 +311,7 @@ function sceneResults(rdt){
   const w=GAME.winner,l=opp(w),S=US(),W=V.W,H=V.H;gameT+=rdt;GAME.resT=(GAME.resT||0)+rdt;const t=GAME.resT,s=w.ch.h,d=w.face;
   w.st='win';w.pose=breathe(w,w.P.win);w.look=[.55,0];l.st='ko';l.pose=l.P.down;l.x=w.x+190*d;l.z=-70;l.y=0;l.ry=0;l.alpha=1;
   const D=360*s,az=(.42+Math.sin(t*.12)*.22)*d;CU.orb([w.x,-96*s,0],D,az,.03,.5,0);const wd=2*D*Math.tan(.25)*W/H,r=[Math.cos(az),0,-Math.sin(az)];cam.free.eye=vadd(cam.free.eye,r,-.2*wd);cam.free.at=vadd(cam.free.at,r,-.2*wd);
-  updFX(rdt);updCamFX(rdt);if(STG)updStage(rdt);renderWorld(rdt,FTR);
+  updFX(rdt);updCamFX(rdt);if(STG)updStage(rdt);POST.back=.38;POST.backC=mixC(w.ch.col,'#000000',.9);renderWorld(rdt,FTR);POST.back=0;
   ui0();shade('l',.9,.62);const x=W*.06,col=w.ch.col,k=E.s(clamp(t*2.4,0,1));
   txt(GAME.mode==='pvp'?(w.side?'PLAYER 2 WINS':'PLAYER 1 WINS'):(w.side?'DEFEAT':'VICTORY'),x-(1-k)*80*S,H*.2,66,{w:900,it:1,track:.4,a:k,sh:1});slab(x,H*.2+14*S,360*S*k,4*S,5*S,col);
   txt(w.ch.name,x,H*.2+52*S,24,{w:900,it:1,track:.8,c:mixC(col,'#ffffff',.3),sh:1});
@@ -322,7 +323,6 @@ function sceneResults(rdt){
   if(nv.ok||clickMenu()){SFX.pick();const m=MENU.sel;l.z=0;if(path){if(m===0)pathFight(true);else pathFinish();}
     else if(m===0)startMatch(FTR[0].ch,FTR[1].ch,STG.id,GAME.mode);else if(m===1)openSelect(1);else toTitle();}
 }
-function sceneControls(rdt){showOff(rdt,TITLE.id,{side:.3});drawControls();ctlInput(rdt);}
 
 /* ---------------- loop ---------------- */
 let lastT=performance.now(),FPS={n:0,t:0,v:60};
@@ -332,10 +332,10 @@ function tick(rdt){
   const sc=GAME.scene;
   try{
     if(!shadersReady()&&sc!=='fight'){showWait();X.clearRect(0,0,V.W,V.H);drawLogo(V.W/2,V.H*.45,110*US());return;}
-    if(sc!=='fight'&&!CINE&&!GAME.demo)stepPortraits();
+    if(sc!=='fight'&&!CINE&&!GAME.demo||sc==='fight'&&FTR.some(f=>f&&!PORT[f.ch.id]&&CHARS[f.ch.id]))stepPortraits();
     ui0();X.clearRect(0,0,V.W,V.H);
     if(sc==='title')sceneTitle(rdt);else if(sc==='load')sceneLoad(rdt);else if(sc==='select')sceneSelect(rdt);else if(sc==='fight')sceneFight(rdt);else if(sc==='results')sceneResults(rdt);else if(sc==='paths')scenePaths(rdt);else if(sc==='controls')sceneControls(rdt);
-    drawToasts(rdt);
+    drawToasts(rdt);menuMusic();
   }catch(e){console.error(e);if(window.__THROW)throw e;}
   finally{PRESS.length=0;MOUSE.click=0;MOUSE.moved=0;}
 }

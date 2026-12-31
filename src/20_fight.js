@@ -173,7 +173,7 @@ function applyHit(a,d,h,pt,proj){
   if(H.lvl!=='unb'&&canBlockNow(d)&&holdAway(d,{x:fromX})&&!(H.lvl==='low'&&!d.in.d)&&!(H.lvl==='ovh'&&d.in.d)){
     const pf=gameT-d.awayT<.135&&d.ctrl==='human'||d.ctrl==='cpu'&&rnd()<(AIL[d.aiLvl||0].perf||0);
     if(pf&&H.cls!=='U'&&!H.multi)return perfectGuard(a,d,H,pt,proj,push);
-    d.guard-=(H.dmg*.26+(H.cls==='H'?5:H.cls==='S'?3:1))*(H.multi?.6:1);d.guardT=1.1;
+    d.guard-=(H.dmg*.33+(H.cls==='H'?7:H.cls==='S'?4:1))*(H.multi?.6:1);d.guardT=1.1;
     if(d.guard<=0&&H.cls!=='U')return guardBreak(a,d,H,pt,push);
     if(d.ch.dodge)return uiDodge(a,d,H,pt,proj,push);   // some fighters never block: they are just not there
     const chip=H.chip?Math.round(H.dmg*.12):0;d.hp=Math.max(d.hp>1?1:0,d.hp-chip);

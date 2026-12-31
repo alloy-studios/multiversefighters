@@ -67,7 +67,7 @@ function drawHud(){
     const mw=Math.min(W*.27,310*S),mh=9*S,my=H-34*S,mx=L?mg+10*S:W-mg-10*S-mw,full=f.meter>=100,seg=(mw-9*S)/4;
     for(let i=0;i<4;i++){const k=clamp((f.meter-i*25)/25,0,1),j=L?i:3-i,sx=mx+j*(seg+3*S),ks=L?5*S:-5*S;slab(sx-1.5*S,my-1.5*S,seg+3*S,mh+3*S,ks,'rgba(4,4,8,.72)');slab(sx,my,seg,mh,ks,'rgba(255,255,255,.1)');
       if(k>0)slab(L?sx:sx+seg*(1-k),my,seg*k,mh,ks,k<1?mixC(col,'#000000',.35):full?mixC(col,'#ffffff',.3+.3*Math.sin(gameT*9+i*.8)):mixC(col,'#ffffff',.18));}
-    if(full){const a=.75+.25*Math.sin(gameT*8);txt('ULTIMATE',L?mx+3*S:mx+mw-3*S,my-9*S,14,{w:800,it:1,al:L?'left':'right',track:2,c:'#ffffff',a,sh:1});txt(f.ctrl==='human'?kn(f.side,'U'):'',L?mx+mw:mx,my-9*S,11,{w:800,al:L?'right':'left',c:col});}
+    if(full){const a=.75+.25*Math.sin(gameT*8);txt('ULTIMATE',L?mx+3*S:mx+mw-3*S,my-9*S,14,{w:800,it:1,al:L?'left':'right',track:2,c:'#ffffff',a,sh:1});if(f.ctrl==='human'){const kt=kn(f.side,'U'),uw=txtW('ULTIMATE',14,{w:800,it:1,track:2})+14*S,kw=txtW(kt,10.5,{w:800})+12*S,kx=L?mx+uw:mx+mw-uw-kw;slab(kx,my-21*S,kw,15*S,2*S,'rgba(255,255,255,.92)');txt(kt,kx+kw/2+1*S,my-9.6*S,10.5,{w:800,al:'center',c:'#08080e'});}}
     const bx=L?mx+mw+15*S:mx-15*S,bon=!f.burst;X.save();X.translate(bx,my+mh/2);X.rotate(PI/4);X.fillStyle='rgba(4,4,8,.75)';X.fillRect(-8*S,-8*S,16*S,16*S);X.fillStyle=bon?f.meter>=50?'#ffffff':'#7a7f92':'#2a2c36';X.fillRect(-5*S,-5*S,10*S,10*S);X.restore();
     txt('BURST',bx,my-9*S,7.5,{w:800,al:'center',track:1,c:bon?'#c4c9da':'#50535f'});
     // combo
@@ -88,7 +88,7 @@ function drawTrainHud(){const S=US(),x=32*S,y=V.H*.62;
 
 /* round calls: a slab cuts across, the word lands on it */
 function drawAnnounce(rdt){
-  const A=GAME.ann;if(!A)return;A.t+=rdt||1/60;const S=US(),t=A.t,cx=V.W/2,cy=V.H*.45;if(t>A.d){GAME.ann=null;return;}ui0();
+  const A=GAME.ann;if(!A)return;A.t+=rdt||1/60;const S=US(),t=A.t,cx=V.W/2,cy=V.H*.27;if(t>A.d){GAME.ann=null;return;}ui0();
   const i=E.s(clamp(t*4.5,0,1)),o=clamp((A.d-t)*6,0,1),col=A.col||'#ffffff',sz=A.big?104:64,h=(A.big?96:66)*S,w=V.W*1.2*i;
   X.save();X.beginPath();X.rect(0,cy-h*.5*o,V.W,h*o);X.clip();slab(cx-w/2,cy-h*.5,w,h,0,'rgba(5,5,10,.62)');X.restore();
   slab(cx-w/2,cy-h*.5*o-2*S,w,2*S,0,col,o);slab(cx-w/2,cy+h*.5*o,w,2*S,0,col,o);
@@ -106,7 +106,7 @@ function clickMenu(){if(!MOUSE.click)return false;for(const it of MENU.items)if(
 function moveMenu(nv,n){if(nv.up){MENU.sel=(MENU.sel+n-1)%n;SFX.ui();}if(nv.down){MENU.sel=(MENU.sel+1)%n;SFX.ui();}}
 /* a row of key hints along the bottom: [[key, what], ...] */
 function hints(list,o){o=o||{};const S=US(),y=V.H-(o.y||18)*S;let w=0;const m=list.map(([k,t])=>{const a=txtW(k,10.5,{w:800})+12*S,b=txtW(t,10.5,{w:600,track:1})+22*S;w+=a+b;return[k,t,a,b];});let x=o.al==='left'?V.W*.06:V.W/2-w/2;
-  for(const[k,t,a,b]of m){slab(x,y-12*S,a,16*S,2*S,'rgba(255,255,255,.16)');txt(k,x+a/2+1*S,y,10.5,{w:800,al:'center'});txt(t,x+a+7*S,y,10.5,{w:600,track:1,c:'#b9bccb',sh:1});x+=a+b;}}
+  for(const[k,t,a,b]of m){if(!k){txt(t,x+4*S,y,10.5,{w:600,track:1,c:'#8b8fa2',sh:1});x+=a+b;continue;}slab(x,y-12*S,a,16*S,2*S,'rgba(255,255,255,.16)');txt(k,x+a/2+1*S,y,10.5,{w:800,al:'center'});txt(t,x+a+7*S,y,10.5,{w:600,track:1,c:'#b9bccb',sh:1});x+=a+b;}}
 const SNAMES={ashen:['CRIMSON CRESCENT','PHANTOM STEP','RISING MOON'],vex:['KUNAI','MOONSTEP','CRESCENT FLIP'],goliath:['QUAKE','JUGGERNAUT','SKYBREAKER'],
   sol:['RADIANT ORB','HUNDRED PALMS','RISING SUN'],morrow:['HEX ORB','THORN SNARE','WITCHWIND'],grim:['SOUL REAP','WRAITH GLIDE','GALLOWS'],bolt:['VOLT JAB','STORM RUSH','SKYFIST'],rin:['PETAL LANCE','PETAL RUSH','RISING BLOSSOM']};
 function specialNames(id){return SNAMES[id]||['SPECIAL','RUSH','RISING'];}

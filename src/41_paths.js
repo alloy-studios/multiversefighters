@@ -100,10 +100,10 @@ function scenePaths(rdt){
   showOff(rdt,ch.id,{side:.24,lock:st.lock});ui0();shade('l',.92,.72);
   const x=W*.07;let y=H*.13;txt('PATHS',x,y,13,{w:800,it:1,track:2,c:'#ffffff'});if(n>1)txt((PSCR.sel+1)+' / '+n,x+82*S,y,11,{w:700,track:1,c:'#8a8ea0'});
   const tag=st.kind==='limited'?(st.live?'LIMITED TIME   ·   ':'')+st.note:st.kind==='unlock'?(st.lock?'LOCKED':'UNLOCKED'):'';
-  y+=58*S;txt(ch.name,x,y,54,{w:900,it:1,track:.6});if(tag)txt(tag,x+2*S,y-48*S,11,{w:800,track:2,c:ch.col});y+=20*S;txt(ch.title.toUpperCase(),x+2*S,y,11,{w:700,track:2,c:ch.col});y+=36*S;
+  y+=58*S;txt(ch.name,x,y,54,{w:900,it:1,track:.6});y+=20*S;if(tag){const tw=txtW(ch.title.toUpperCase(),11,{w:700,track:2})+16*S;txt(tag,x+2*S+tw,y,11,{w:800,track:1,c:'#ffd36a'});}txt(ch.title.toUpperCase(),x+2*S,y,11,{w:700,track:2,c:ch.col});y+=36*S;
   txt(P.title,x,y,18,{w:800,it:1,track:1,c:'#f6f3ec'});y+=24*S;for(const l of wrapTxt(P.blurb||'',W*.36,13)){txt(l,x,y,13,{c:'#c6c8d4'});y+=19*S;}y+=12*S;
   P.fights.forEach((f,i)=>{const o=chOf(f.op),fx_=x+i*92*S,fw=78*S,fh=66*S;face2(f.op,fx_,y,fw,fh,9*S,{z:1.05,a:st.lock?.35:1});slab(fx_,y+fh,fw,3*S,0,o.col);txt(o.name,fx_+fw/2,y+fh+16*S,10,{w:800,it:1,al:'center',track:1});});y+=112*S;
-  const cleared=inList('cleared',id),sp=SPECIAL[ch.id],status=st.lock?'LOCKED   ·   '+st.note+(st.prog?'  ('+st.prog+')':''):cleared?'CLEARED':sp&&sp.kind==='limited'&&sp.keep&&!st.kept?'CLEAR IT BEFORE THE EVENT ENDS TO KEEP '+ch.name:'';
+  const cleared=inList('cleared',id),sp=SPECIAL[ch.id],status=st.lock?'LOCKED   ·   '+st.note+(st.prog?'  ('+st.prog+')':''):cleared?'CLEARED':sp&&sp.kind==='limited'&&sp.keep&&st.live&&!st.kept?'CLEAR IT BEFORE THE EVENT ENDS TO KEEP '+ch.name:'';
   if(status)txt(status,x,y,11,{w:800,track:1,c:cleared?ch.col:'#d8dbe6'});y+=30*S;
   const rows=[...(n>1?['who']:[]),'diff',...(st.lock?[]:['go'])],lab={who:'◀   '+ch.name+'   ▶',diff:'◀   '+AIL[GAME.diff].name+'   ▶',go:cleared?'PLAY AGAIN':'BEGIN'};
   if(PSCR.row<0||PSCR.row>=rows.length)PSCR.row=rows.length-1;MENU.sel=PSCR.row;menuItems(rows.map(r=>lab[r]),x+10*S,y,16,31,'left',{col:ch.col});hoverMenu();moveMenu(nv,rows.length);PSCR.row=MENU.sel;
